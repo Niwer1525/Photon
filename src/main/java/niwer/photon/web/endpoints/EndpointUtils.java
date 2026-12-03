@@ -31,13 +31,27 @@ public class EndpointUtils {
      * @return The visitor id, either retrieved from the cookie or newly generated.
      */
     public static String getOrCreateVisitorId(Context handler, String cookieName) {
+        return getOrCreateVisitorId(handler, cookieName, 31_536_000);
+    }
+
+    /**
+     * Get or create a visitor id cookie with a custom lifetime.
+     *
+     * @param handler The Javalin context for the request.
+     * @param cookieName The name of the cookie to retrieve or create.
+     * @param maxAgeSeconds The cookie lifetime in seconds.
+     * @return The visitor id, either retrieved from the cookie or newly generated.
+     */
+    public static String getOrCreateVisitorId(Context handler, String cookieName, int maxAgeSeconds) {
+        if (maxAgeSeconds < 1) throw new IllegalArgumentException("Cookie max age must be positive.");
+
         final String EXISTING_ID = getVisitorId(handler, cookieName);
         if (EXISTING_ID != null) return EXISTING_ID;
 
         final String VISITOR_ID = UUID.randomUUID().toString();
         final boolean SECURE = "https".equalsIgnoreCase(handler.scheme());
         final String SAME_SITE = SECURE ? "SameSite=None; Secure" : "SameSite=Lax";
-        handler.res().addHeader("Set-Cookie", cookieName + "=" + VISITOR_ID + "; HttpOnly; Path=/blog/posts; Max-Age=31536000; " + SAME_SITE);
+        handler.res().addHeader("Set-Cookie", cookieName + "=" + VISITOR_ID + "; HttpOnly; Path=/blog/posts; Max-Age=" + maxAgeSeconds + "; " + SAME_SITE);
         return VISITOR_ID;
     }
     

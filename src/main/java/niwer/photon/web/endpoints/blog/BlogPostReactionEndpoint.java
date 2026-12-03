@@ -68,7 +68,7 @@ public class BlogPostReactionEndpoint implements IEndpoint {
             final String VISITOR_ID = EndpointUtils.getOrCreateVisitorId(handler, VISITOR_COOKIE);
             BlogPostReactionsTable.setReaction(POST.getId(), VISITOR_ID, TYPE);
             handler.status(HttpStatus.OK).json(Map.of("reactions",IPayloadProvider.payloadCollection(BlogPostReactionsTable.getReactionsForPost(POST.getId(), VISITOR_ID))));
-            Console.log("Received reaction for blog post (Id: %d, Slug: %s (for lang: %s), Visitor ID: %s, Reaction: %s)", POST.getId(), POST.getSlug(), POST.getLang(), VISITOR_ID, TYPE).container(PhotonEngine.LOGGER).type(PhotonLogTypes.WEB_SERVER).send();
+            Console.log("Received reaction for blog post (Id: %d, Slug: %s (for lang: %s), Reaction: %s)", POST.getId(), POST.getSlug(), POST.getLang(), TYPE).container(PhotonEngine.LOGGER).type(PhotonLogTypes.WEB_SERVER).send();
         } catch (Exception e) {
             IEndpoint.handleException(BlogPostReactionEndpoint.class, handler, e);
         }

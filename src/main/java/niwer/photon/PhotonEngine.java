@@ -22,6 +22,7 @@ import niwer.photon.sql.AnticheatTable;
 import niwer.photon.sql.BlogPostsTable;
 import niwer.photon.sql.BlogPostReactionsTable;
 import niwer.photon.sql.BlogPostSourcesTable;
+import niwer.photon.sql.BlogPostViewsTable;
 import niwer.photon.sql.CrashReportTable;
 import niwer.photon.sql.DiscordLogTable;
 import niwer.photon.sql.HWIDTable;
@@ -165,6 +166,7 @@ public class PhotonEngine {
                 .registerTable(BlogPostSourcesTable.class)
                 .registerTable(BlogPostsTable.class)
                 .registerTable(BlogPostReactionsTable.class)
+                .registerTable(BlogPostViewsTable.class)
 
                 /* User Accounts */
                 .registerTable(PlayerAccountTable.class)
@@ -204,8 +206,8 @@ public class PhotonEngine {
         /* Run the blog post scheduler */
         BlogPostScheduler.createScheduler();
 
-        DATA_BASE.syncSchema(); // We're syncing the schema after the backup to ensure that the backup to avoid
-                                // losing data.
+        DATA_BASE.syncSchema(); // We're syncing the schema after the backup to ensure that the backup to avoid losing data.
+        BlogPostViewsTable.installCounterTrigger(); //TODO: Since Queryon doesn't support triggers, we need to manually create the trigger for the blog post views counter.
 
         /* Repopulate Stripe data on startup */
         StripeStartupSync.load();

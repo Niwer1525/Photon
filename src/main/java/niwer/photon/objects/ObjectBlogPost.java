@@ -62,6 +62,10 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
     @IColumnField(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @SerializedName("view_count")
+    @IColumnField(name = "view_count", notNull = true, defaultValue = @IDefaultValue(value = "0"))
+    private long viewCount;
+
     private transient List<ObjectBlogPostSource> sources = List.of();
     private transient List<ObjectBlogPostReaction.ReactionSummary> reactions = List.of();
 
@@ -82,6 +86,10 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
     public BlogPostStatus getStatus() { return status; }
 
     public LocalDateTime getPublishedAt() { return publishedAt; }
+
+    public void setViewCount(long viewCount) {
+        this.viewCount = viewCount;
+    }
 
     /**
      * @return The published date of the blog post formatted as an RFC 1123 date string, suitable for use in RSS feeds.
