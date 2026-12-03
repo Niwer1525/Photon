@@ -165,6 +165,13 @@ The routes below are the ones typically called by the game client, launcher, Str
 - **Blog**
 	- `GET /blog/posts` — List all published blog posts.
 		- Optional query parameter: `lang`.
+		- Optional query parameter: `topic` (topic slug).
+		- Each post includes its `topics` as `{slug, label}` objects.
+	- `GET /blog/topics` — List curated topics with localized labels and published-post counts.
+		- Optional query parameter: `lang`.
+		- Returns `{slug, label, post_count}` for each custom topic; clients can hide topics with a zero count.
+	- `GET /blog/posts?topic={slug}` — Filter published posts by a topic slug
+		- Optional query parameter: `lang`.
 	- `GET /blog/rss` — Get the RSS feed for published blog posts.
 		- Optional query parameter: `lang`.
 	- `GET /blog/posts/{slug}` — Get a specific blog post by its slug.
@@ -187,6 +194,12 @@ These routes require an admin session or admin token.
 		- Required path parameter: `table`.
 
 - **Blog**
+	- `GET /admin/blog/topics` — List custom topics with both language labels and published-post counts.
+	- `POST /admin/blog/topics/save` — Create or update a custom topic.
+		- Required body fields: `slug`, `label_en`, `label_fr`.
+		- Slugs must be lowercase kebab-case; updating a topic keeps its slug stable.
+	- `DELETE /admin/blog/topics/{slug}` — Delete a topic and remove it from its posts.
+		- Required path parameter: `slug`.
 	- `GET /admin/blog/posts` — List all blog posts (including draft/scheduled).
 		- Optional query parameter: `lang`.
 	- `GET /admin/blog/posts/{uuid}` — Get a specific blog post by its UUID.
@@ -195,9 +208,11 @@ These routes require an admin session or admin token.
 		- Required body fields: `slug`, `title_fr`, `title_en`, `content_fr`, `content_en`.
 		- Optional body fields: `summary_fr`, `summary_en`, `scheduled_at`, `draft`, `sources`.
 		- Each `sources` entry contains a required ISO date (`date`), an HTTP(S) `url`, and an optional `authors` array of names.
+		- Optional `topics` array of existing topic slugs; omitted or empty means no topics.
 	- `POST /admin/blog/posts/update` — Update an existing blog post.
 		- Required body fields: `post_id`, `slug`, `title`, `content`.
-		- Optional body fields: `summary`, `scheduled_at`, `sources`.
+		- Optional body fields: `summary`, `scheduled_at`, `sources`, `topics`.
 		- When supplied, `sources` replaces the complete shared source list for both language variants.
+		- When supplied, `topics` replaces the shared topic assignments for the post slug; an empty array clears them, and omitting it preserves them.
 	- `POST /admin/blog/posts/delete/{uuid}` — Delete a blog post.
 		- Required path parameter: `uuid`.

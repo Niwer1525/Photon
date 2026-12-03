@@ -12,6 +12,7 @@ import niwer.lumen.Console;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectBlogPost;
 import niwer.photon.sql.BlogPostSourcesTable;
+import niwer.photon.sql.BlogPostTopicsTable;
 import niwer.photon.sql.BlogPostsTable;
 import niwer.photon.sql.BlogPostsTable.BlogPostStatus;
 import niwer.photon.util.PhotonLogTypes;
@@ -33,7 +34,7 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
             if (SessionManager.requireAdministrator(handler) == null) return;
 
             final BlogPostPayload PAYLOAD = handler.bodyAsClass(BlogPostPayload.class);
-            if(PAYLOAD == null || !PAYLOAD.isValid() || !PAYLOAD.sourcesAreValid()) {
+            if(PAYLOAD == null || !PAYLOAD.isValid() || !PAYLOAD.sourcesAreValid() || !PAYLOAD.topicsAreValid()) {
                 handler.status(HttpStatus.BAD_REQUEST).result("Invalid payload");
                 return;
             }
@@ -47,6 +48,8 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
                 return;
             }
 
+            final List<String> TOPIC_SLUGS = PAYLOAD.topics() == null ? BlogPostTopicsTable.getTopicSlugsForPost(EXISTING_POST.getSlug()) : PAYLOAD.topics();
+
             BlogPostsTable.updatePost(
                 PAYLOAD.post_id(),
                 PAYLOAD.slug(),
@@ -56,10 +59,15 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
                 PAYLOAD.summary(),
                 PAYLOAD.content()
             );
+
+            /* Clear the old slug's additional data */
             if (!EXISTING_POST.getSlug().equals(PAYLOAD.slug())) {
-                BlogPostSourcesTable.replaceForPost(EXISTING_POST.getSlug(), List.of());
+                BlogPostSourcesTable.replaceForPost(EXISTING_POST.getSlug(), List.of()); // Clear sources for the old slug
+                BlogPostTopicsTable.replaceForPost(EXISTING_POST.getSlug(), List.of()); // Clear topics for the old slug
             }
-            BlogPostSourcesTable.replaceForPost(PAYLOAD.slug(), PAYLOAD.sourceData());
+
+            BlogPostSourcesTable.replaceForPost(PAYLOAD.slug(), PAYLOAD.sourceData()); // Update sources for the new slug
+            BlogPostTopicsTable.replaceForPost(PAYLOAD.slug(), TOPIC_SLUGS); // Update topics for the new slug
             handler.status(HttpStatus.OK).result("Blog post updated successfully");
             Console.log("Blog post (Id: %d, Slug: %s) updated successfully!", PAYLOAD.post_id(), PAYLOAD.slug()).container(PhotonEngine.LOGGER).type(PhotonLogTypes.WEB_SERVER).send();
         } catch (Exception e) {
@@ -74,7 +82,8 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
         String title,
         String summary,
         String content,
-        List<SourcePayload> sources
+        List<SourcePayload> sources,
+        List<String> topics
     ) {
 
         /**
@@ -94,6 +103,10 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
         public boolean sourcesAreValid() {
             if (sources == null) return true;
             return sources.stream().allMatch(SourcePayload::isValid);
+        }
+
+        public boolean topicsAreValid() {
+            return BlogPostTopicsTable.areValidTopicSlugs(topics);
         }
 
         public List<BlogPostSourcesTable.SourceData> sourceData() {

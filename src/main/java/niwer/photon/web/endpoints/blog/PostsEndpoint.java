@@ -9,6 +9,7 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.photon.objects.IPayloadProvider;
 import niwer.photon.objects.ObjectBlogPost;
+import niwer.photon.sql.BlogTopicsTable;
 import niwer.photon.sql.BlogPostsTable;
 import niwer.photon.util.TranslationManager.Language;
 import niwer.photon.web.HttpMethod;
@@ -24,7 +25,18 @@ public class PostsEndpoint implements IEndpoint {
         IEndpoint.setupRateLimit(handler, 15, TimeUnit.MINUTES);
 
         final Language LANGUAGE = Language.fromString(handler.queryParam("lang"));
+        final String TOPIC = handler.queryParam("topic");
+        if (TOPIC != null && BlogTopicsTable.getBySlug(TOPIC) == null) {
+            handler.status(HttpStatus.BAD_REQUEST).result("Unknown blog topic");
+            return;
+        }
+
         List<ObjectBlogPost> posts = BlogPostsTable.getAllPublishedPosts(LANGUAGE);
+        if (TOPIC != null && posts != null) { // Filter posts by the specified topic if provided
+            posts = posts.stream()
+                .filter(post -> post.getTopics().stream().anyMatch(topic -> topic.slug().equals(TOPIC)))
+                .toList();
+        }
         if(posts == null || posts.isEmpty()) posts = Lists.newArrayList();
         
         handler.status(HttpStatus.OK).json(IPayloadProvider.payloadCollection(posts));

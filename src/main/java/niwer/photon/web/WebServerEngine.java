@@ -33,15 +33,19 @@ import niwer.photon.web.endpoints.accounts.totp.Confirm2FAEndpoint;
 import niwer.photon.web.endpoints.accounts.totp.Disable2FAEndpoint;
 import niwer.photon.web.endpoints.accounts.totp.Setup2FAEndpoint;
 import niwer.photon.web.endpoints.admin.AdminCreatePostEndpoint;
+import niwer.photon.web.endpoints.admin.AdminBlogTopicsEndpoint;
+import niwer.photon.web.endpoints.admin.AdminDeleteBlogTopicEndpoint;
 import niwer.photon.web.endpoints.admin.AdminDeletePostEndpoint;
 import niwer.photon.web.endpoints.admin.AdminPostEndpoint;
 import niwer.photon.web.endpoints.admin.AdminPostsEndpoint;
+import niwer.photon.web.endpoints.admin.AdminSaveBlogTopicEndpoint;
 import niwer.photon.web.endpoints.admin.AdminSqlEndpoint;
 import niwer.photon.web.endpoints.admin.AdminTableDataEndpoint;
 import niwer.photon.web.endpoints.admin.AdminTablesEndpoint;
 import niwer.photon.web.endpoints.admin.AdminUpdatePostEndpoint;
 import niwer.photon.web.endpoints.blog.PostEndpoint;
 import niwer.photon.web.endpoints.blog.BlogPostReactionEndpoint;
+import niwer.photon.web.endpoints.blog.BlogTopicsEndpoint;
 import niwer.photon.web.endpoints.blog.PostsEndpoint;
 import niwer.photon.web.endpoints.blog.PostsRssEndpoint;
 import niwer.photon.web.endpoints.game.AddAntiCheatReportEndpoint;
@@ -116,6 +120,9 @@ public class WebServerEngine {
                     IEndpoint.register(cfg, AdminDeletePostEndpoint.class);
                     IEndpoint.register(cfg, AdminUpdatePostEndpoint.class);
                     IEndpoint.register(cfg, AdminPostEndpoint.class);
+                    IEndpoint.register(cfg, AdminBlogTopicsEndpoint.class);
+                    IEndpoint.register(cfg, AdminSaveBlogTopicEndpoint.class);
+                    IEndpoint.register(cfg, AdminDeleteBlogTopicEndpoint.class);
                 }
                 {
                     /* Stripe */
@@ -151,6 +158,7 @@ public class WebServerEngine {
                     IEndpoint.register(cfg, PostsRssEndpoint.class);
                     IEndpoint.register(cfg, PostEndpoint.class);
                     IEndpoint.register(cfg, BlogPostReactionEndpoint.class);
+                    IEndpoint.register(cfg, BlogTopicsEndpoint.class);
                 }
 
                 /* Force Configure Jetty */

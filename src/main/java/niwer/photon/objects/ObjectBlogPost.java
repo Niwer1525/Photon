@@ -10,6 +10,7 @@ import java.util.Map;
 import com.google.gson.annotations.SerializedName;
 
 import niwer.photon.sql.BlogPostsTable.BlogPostStatus;
+import niwer.photon.objects.ObjectBlogTopic.AssignedTopicPayload;
 import niwer.photon.util.TranslationManager.Language;
 import niwer.queryon.SQLSerializable;
 import niwer.queryon.tables.api.IColumnField;
@@ -67,7 +68,10 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
     private long viewCount;
 
     private transient List<ObjectBlogPostSource> sources = List.of();
+    
     private transient List<ObjectBlogPostReaction.ReactionSummary> reactions = List.of();
+
+    private transient List<AssignedTopicPayload> topics = List.of();
 
     public Integer getId() { return id; }
 
@@ -106,6 +110,14 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
         this.reactions = reactions == null ? List.of() : reactions;
     }
 
+    public List<AssignedTopicPayload> getTopics() {
+        return topics;
+    }
+
+    public void setTopics(List<AssignedTopicPayload> topics) {
+        this.topics = topics == null ? List.of() : topics;
+    }
+
     /**
      * Calculates the estimated reading time for the blog post based on its content.
      * @return The estimated reading time in minutes. Returns 1 minute if the content is empty or null.
@@ -123,6 +135,7 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
         PAYLOAD.put("reading_time_minutes", getReadingTimeMinutes());
         PAYLOAD.put("sources", sources == null ? Collections.emptyList() : sources.stream().map(ObjectBlogPostSource::payload).toList());
         PAYLOAD.put("reactions", IPayloadProvider.payloadCollection(reactions));
+        PAYLOAD.put("topics", IPayloadProvider.payloadCollection(topics));
         return PAYLOAD;
     }
 

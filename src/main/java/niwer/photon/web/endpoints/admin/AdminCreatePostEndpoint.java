@@ -11,6 +11,7 @@ import io.javalin.http.HttpStatus;
 import niwer.lumen.Console;
 import niwer.photon.PhotonEngine;
 import niwer.photon.sql.BlogPostSourcesTable;
+import niwer.photon.sql.BlogPostTopicsTable;
 import niwer.photon.sql.BlogPostsTable;
 import niwer.photon.sql.BlogPostsTable.BlogPostStatus;
 import niwer.photon.util.PhotonLogTypes;
@@ -33,7 +34,7 @@ public class AdminCreatePostEndpoint implements IEndpoint {
             if (SessionManager.requireAdministrator(handler) == null) return;
 
             final BlogPostPayload PAYLOAD = handler.bodyAsClass(BlogPostPayload.class);
-            if(PAYLOAD == null || !PAYLOAD.isValid() || !PAYLOAD.sourcesAreValid()) {
+            if(PAYLOAD == null || !PAYLOAD.isValid() || !PAYLOAD.sourcesAreValid() || !PAYLOAD.topicsAreValid()) {
                 handler.status(HttpStatus.BAD_REQUEST).result("Invalid payload");
                 return;
             }
@@ -67,6 +68,9 @@ public class AdminCreatePostEndpoint implements IEndpoint {
                 PAYLOAD.content_en()
             );
 
+            /* Assign topics */
+            BlogPostTopicsTable.replaceForPost(PAYLOAD.slug().toLowerCase().replace(" ", "-"), PAYLOAD.topics());
+
             /* Send notification */
             handler.status(HttpStatus.OK).result("Blog post created successfully");
             Console.log("Blog post (%s) %s!", PAYLOAD.slug(), STATUS).container(PhotonEngine.LOGGER).type(PhotonLogTypes.WEB_SERVER).send();
@@ -88,7 +92,8 @@ public class AdminCreatePostEndpoint implements IEndpoint {
 
         String content_fr,
         String content_en,
-        List<SourcePayload> sources
+        List<SourcePayload> sources,
+        List<String> topics
     ) {
 
         /**
@@ -110,6 +115,10 @@ public class AdminCreatePostEndpoint implements IEndpoint {
         public boolean sourcesAreValid() {
             if (sources == null) return true;
             return sources.stream().allMatch(SourcePayload::isValid);
+        }
+
+        public boolean topicsAreValid() {
+            return BlogPostTopicsTable.areValidTopicSlugs(topics);
         }
 
         public List<BlogPostSourcesTable.SourceData> sourceData() {

@@ -22,7 +22,9 @@ import niwer.photon.sql.AnticheatTable;
 import niwer.photon.sql.BlogPostsTable;
 import niwer.photon.sql.BlogPostReactionsTable;
 import niwer.photon.sql.BlogPostSourcesTable;
+import niwer.photon.sql.BlogPostTopicsTable;
 import niwer.photon.sql.BlogPostViewsTable;
+import niwer.photon.sql.BlogTopicsTable;
 import niwer.photon.sql.CrashReportTable;
 import niwer.photon.sql.DiscordLogTable;
 import niwer.photon.sql.HWIDTable;
@@ -163,7 +165,9 @@ public class PhotonEngine {
                 .registerTable(DiscordLogTable.class)
 
                 /* Blog Posts */
+                .registerTable(BlogTopicsTable.class)
                 .registerTable(BlogPostSourcesTable.class)
+                .registerTable(BlogPostTopicsTable.class)
                 .registerTable(BlogPostsTable.class)
                 .registerTable(BlogPostReactionsTable.class)
                 .registerTable(BlogPostViewsTable.class)

@@ -50,7 +50,12 @@ public class BlogPostsTable extends Table {
         List<ObjectBlogPost> posts = SelectionManager.select(PhotonEngine.DATA_BASE, BlogPostsTable.class)
                 .orderBy("created_at", EnumOrder.DESC)
                 .executeList(ObjectBlogPost.class);
-        posts.forEach(post -> post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug())));
+
+        /* Attach sources and topics */
+        posts.forEach(post -> {
+            post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug()));
+            post.setTopics(BlogPostTopicsTable.getForPost(post.getSlug(), Language.fromString(post.getLang())));
+        });
         return posts;
     }
 
@@ -58,7 +63,12 @@ public class BlogPostsTable extends Table {
         ObjectBlogPost post = SelectionManager.select(PhotonEngine.DATA_BASE, BlogPostsTable.class)
                 .where(Expressions.isEqualTo("id", id))
                 .executeSerializable(ObjectBlogPost.class);
-        if (post != null) post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug()));
+
+        /* Attach sources and topics */
+        if (post != null) {
+            post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug()));
+            post.setTopics(BlogPostTopicsTable.getForPost(post.getSlug(), Language.fromString(post.getLang())));
+        }
         return post;
     }
 
@@ -81,7 +91,10 @@ public class BlogPostsTable extends Table {
                 )
                 .orderBy("created_at", EnumOrder.DESC)
                 .executeList(ObjectBlogPost.class);
-        posts.forEach(post -> post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug())));
+        posts.forEach(post -> {
+            post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug()));
+            post.setTopics(BlogPostTopicsTable.getForPost(post.getSlug(), lang));
+        });
         return posts;
     }
 
@@ -105,7 +118,10 @@ public class BlogPostsTable extends Table {
                     )
                 )
                 .executeSerializable(ObjectBlogPost.class);
-        if (post != null) post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug()));
+        if (post != null) {
+            post.setSources(BlogPostSourcesTable.getByPostSlug(post.getSlug()));
+            post.setTopics(BlogPostTopicsTable.getForPost(post.getSlug(), lang));
+        }
         return post;
     }
 
