@@ -94,6 +94,7 @@ public class ExportAccountDataEndpoint implements IEndpoint {
         }
     }
 
+    //TODO: Maybe I should make this whole code more modular and easier to test, but for now this is fine. I don't want to over-engineer it.
     private static byte[] createExportArchive(ObjectUserAccount account) throws Exception {
         final String UUID = account.getUuid();
         final String EMAIL = account.getEmail();
