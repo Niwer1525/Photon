@@ -107,6 +107,12 @@ The routes below are the ones typically called by the game client, launcher, Str
 		- Required fields: `email`, `password`.
 	- `GET /accounts/me` — Return the current account.
 		- Auth via `X-Photon-User-Token` or `Authorization: Bearer <token>`.
+	- `POST /accounts/export_data` — Download the authenticated account's data as a ZIP archive.
+		- Requires an authenticated user session.
+		- Required JSON body field: `password`.
+		- Required JSON body field: `code` when 2FA is enabled; accepts a TOTP or one-time recovery code (recovery codes are consumed).
+		- Returns account, purchase, subscription, license, hardware, crash-report, anti-cheat-report, and linked Discord moderation data.
+		- Authentication secrets and purchase redemption references are excluded; moderator IDs and other users' license details are redacted.
 	- `POST /accounts/change_password` — Change a password.
 		- Required body fields: `email`, `currentPassword`, `newPassword`.
 	- `POST /accounts/update_profile` — Update username, email, or password.

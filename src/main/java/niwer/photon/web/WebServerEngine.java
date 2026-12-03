@@ -20,6 +20,7 @@ import niwer.photon.web.endpoints.accounts.AuthAccountEndpoint;
 import niwer.photon.web.endpoints.accounts.ChangePasswordEndpoint;
 import niwer.photon.web.endpoints.accounts.CreateAccountEndpoint;
 import niwer.photon.web.endpoints.accounts.DeleteAccountEndpoint;
+import niwer.photon.web.endpoints.accounts.ExportAccountDataEndpoint;
 import niwer.photon.web.endpoints.accounts.LogoutEndpoint;
 import niwer.photon.web.endpoints.accounts.MeEndpoint;
 import niwer.photon.web.endpoints.accounts.RefreshSessionEndpoint;
@@ -140,6 +141,7 @@ public class WebServerEngine {
                     IEndpoint.register(cfg, MeEndpoint.class);
                     IEndpoint.register(cfg, ChangePasswordEndpoint.class);
                     IEndpoint.register(cfg, DeleteAccountEndpoint.class);
+                    IEndpoint.register(cfg, ExportAccountDataEndpoint.class);
                     IEndpoint.register(cfg, UpdateAccountSettingsEndpoint.class);
 
                     IEndpoint.register(cfg, AccountLicenseListEndpoint.class);
