@@ -1,6 +1,7 @@
 package niwer.photon.web.endpoints;
 
 import java.util.Map;
+import java.util.UUID;
 
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
@@ -9,6 +10,45 @@ import io.javalin.http.Context;
 import niwer.photon.util.GsonUtils;
 
 public class EndpointUtils {
+
+    /**
+     * Get the visitor id from the request cookie, or null if not present or invalid.
+     * 
+     * @param handler The Javalin context for the request.
+     * @param cookieName The name of the cookie to retrieve the visitor id from.
+     * @return The visitor id, or null if not present or invalid.
+     */
+    public static String getVisitorId(Context handler, String cookieName) {
+        final String VISITOR_ID = handler.cookie(cookieName);
+        return isValidVisitorId(VISITOR_ID) ? VISITOR_ID : null;
+    }
+
+    /**
+     * Get the visitor id from the request cookie, or create a new one if not present or invalid.
+     * 
+     * @param handler The Javalin context for the request.
+     * @param cookieName The name of the cookie to retrieve or create the visitor id from.
+     * @return The visitor id, either retrieved from the cookie or newly generated.
+     */
+    public static String getOrCreateVisitorId(Context handler, String cookieName) {
+        final String EXISTING_ID = getVisitorId(handler, cookieName);
+        if (EXISTING_ID != null) return EXISTING_ID;
+
+        final String VISITOR_ID = UUID.randomUUID().toString();
+        final boolean SECURE = "https".equalsIgnoreCase(handler.scheme());
+        final String SAME_SITE = SECURE ? "SameSite=None; Secure" : "SameSite=Lax";
+        handler.res().addHeader("Set-Cookie", cookieName + "=" + VISITOR_ID + "; HttpOnly; Path=/blog/posts; Max-Age=31536000; " + SAME_SITE);
+        return VISITOR_ID;
+    }
+    
+    private static boolean isValidVisitorId(String visitorId) {
+        if (visitorId == null) return false;
+        try {
+            return UUID.fromString(visitorId).toString().equalsIgnoreCase(visitorId);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
 
     /**
      * Returns the first non-blank string from the provided array of strings.

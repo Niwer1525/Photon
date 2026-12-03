@@ -63,6 +63,7 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
     private LocalDateTime updatedAt;
 
     private transient List<ObjectBlogPostSource> sources = List.of();
+    private transient List<ObjectBlogPostReaction.ReactionSummary> reactions = List.of();
 
     public Integer getId() { return id; }
 
@@ -93,6 +94,10 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
         this.sources = sources == null ? List.of() : sources;
     }
 
+    public void setReactions(List<ObjectBlogPostReaction.ReactionSummary> reactions) {
+        this.reactions = reactions == null ? List.of() : reactions;
+    }
+
     /**
      * Calculates the estimated reading time for the blog post based on its content.
      * @return The estimated reading time in minutes. Returns 1 minute if the content is empty or null.
@@ -109,6 +114,7 @@ public class ObjectBlogPost extends SQLSerializable<ObjectBlogPost> implements I
         final Map<String, Object> PAYLOAD = IPayloadProvider.super.payload();
         PAYLOAD.put("reading_time_minutes", getReadingTimeMinutes());
         PAYLOAD.put("sources", sources == null ? Collections.emptyList() : sources.stream().map(ObjectBlogPostSource::payload).toList());
+        PAYLOAD.put("reactions", IPayloadProvider.payloadCollection(reactions));
         return PAYLOAD;
     }
 

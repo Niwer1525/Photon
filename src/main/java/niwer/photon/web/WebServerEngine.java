@@ -41,6 +41,7 @@ import niwer.photon.web.endpoints.admin.AdminTableDataEndpoint;
 import niwer.photon.web.endpoints.admin.AdminTablesEndpoint;
 import niwer.photon.web.endpoints.admin.AdminUpdatePostEndpoint;
 import niwer.photon.web.endpoints.blog.PostEndpoint;
+import niwer.photon.web.endpoints.blog.BlogPostReactionEndpoint;
 import niwer.photon.web.endpoints.blog.PostsEndpoint;
 import niwer.photon.web.endpoints.blog.PostsRssEndpoint;
 import niwer.photon.web.endpoints.game.AddAntiCheatReportEndpoint;
@@ -149,6 +150,7 @@ public class WebServerEngine {
                     IEndpoint.register(cfg, PostsEndpoint.class);
                     IEndpoint.register(cfg, PostsRssEndpoint.class);
                     IEndpoint.register(cfg, PostEndpoint.class);
+                    IEndpoint.register(cfg, BlogPostReactionEndpoint.class);
                 }
 
                 /* Force Configure Jetty */

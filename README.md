@@ -170,6 +170,10 @@ The routes below are the ones typically called by the game client, launcher, Str
 	- `GET /blog/posts/{slug}` — Get a specific blog post by its slug.
 		- Required path parameter: `slug`.
 		- Optional query parameter: `lang`.
+	- `POST /blog/posts/{slug}/reactions` — Add a reaction to a blog post.
+		- Required path parameter: `slug`.
+		- Required body field: `type` (reaction type ID).
+		- Optional query parameter: `lang`.
 
 ### Admin endpoints
 

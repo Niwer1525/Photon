@@ -20,6 +20,7 @@ import niwer.lumen.container.Container;
 import niwer.photon.discord.BotEngine;
 import niwer.photon.sql.AnticheatTable;
 import niwer.photon.sql.BlogPostsTable;
+import niwer.photon.sql.BlogPostReactionsTable;
 import niwer.photon.sql.BlogPostSourcesTable;
 import niwer.photon.sql.CrashReportTable;
 import niwer.photon.sql.DiscordLogTable;
@@ -163,6 +164,7 @@ public class PhotonEngine {
                 /* Blog Posts */
                 .registerTable(BlogPostSourcesTable.class)
                 .registerTable(BlogPostsTable.class)
+                .registerTable(BlogPostReactionsTable.class)
 
                 /* User Accounts */
                 .registerTable(PlayerAccountTable.class)

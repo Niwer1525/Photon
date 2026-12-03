@@ -5,9 +5,11 @@ import java.util.concurrent.TimeUnit;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.photon.objects.ObjectBlogPost;
+import niwer.photon.sql.BlogPostReactionsTable;
 import niwer.photon.sql.BlogPostsTable;
 import niwer.photon.util.TranslationManager.Language;
 import niwer.photon.web.HttpMethod;
+import niwer.photon.web.endpoints.EndpointUtils;
 import niwer.photon.web.endpoints.IEndpoint;
 
 public class PostEndpoint implements IEndpoint {
@@ -33,6 +35,10 @@ public class PostEndpoint implements IEndpoint {
             return;
         }
         
+        /* Attach the reactions to the post */
+        POST.setReactions(BlogPostReactionsTable.getReactionsForPost(POST.getId(), EndpointUtils.getVisitorId(handler, BlogPostReactionEndpoint.VISITOR_COOKIE)));
+        
+        /* Send the post to the client */
         handler.status(HttpStatus.OK).json(POST.payload());
     }
 }
