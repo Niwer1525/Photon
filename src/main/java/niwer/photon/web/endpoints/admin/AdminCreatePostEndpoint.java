@@ -143,7 +143,8 @@ public class AdminCreatePostEndpoint implements IEndpoint {
         public LocalDateTime getScheduledAt() {
             if (!isScheduled()) return null;
             try {
-                return LocalDateTime.parse(scheduled_at);
+                if (scheduled_at.contains("T")) return LocalDateTime.parse(scheduled_at);
+                return LocalDate.parse(scheduled_at).atStartOfDay();
             } catch (Exception e) {
                 Console.log("Error while parsing scheduled date " + scheduled_at, e).error().container(PhotonEngine.LOGGER).type(PhotonLogTypes.WEB_SERVER).send();
                 e.printStackTrace();

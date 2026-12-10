@@ -38,9 +38,9 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
                 handler.status(HttpStatus.BAD_REQUEST).result("Invalid payload");
                 return;
             }
-
-            final LocalDateTime PUBLISHED_AT = PAYLOAD.isScheduled() ? PAYLOAD.getScheduledAt() : LocalDateTime.now();
-            final BlogPostStatus STATUS = PAYLOAD.getScheduledAt() != null ? BlogPostStatus.SCHEDULED : BlogPostStatus.PUBLISHED;
+            
+            final LocalDateTime PUBLISHED_AT = PAYLOAD.getScheduledOrPublishedAt();
+            final BlogPostStatus STATUS = PAYLOAD.getScheduledOrPublishedAt() != null ? BlogPostStatus.SCHEDULED : BlogPostStatus.PUBLISHED;
 
             final ObjectBlogPost EXISTING_POST = BlogPostsTable.getPostById(PAYLOAD.post_id());
             if (EXISTING_POST == null) {
@@ -78,7 +78,7 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
     private static final record BlogPostPayload(
         int post_id,
         String slug,
-        String scheduled_at,
+        String scheduled_at, // In update post endpoint, this field just update the published_at field no matter if the article is already "PUBLISHED" or "SCHEDULED"
         String title,
         String summary,
         String content,
@@ -114,18 +114,20 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
             return sources.stream().map(SourcePayload::toData).toList();
         }
 
-        public boolean isScheduled() {
-            return scheduled_at != null && !scheduled_at.isBlank();
-        }
-
         public String summary() {
             final boolean HAS_EN_SUMMARY = summary != null && !summary.isBlank();
             return HAS_EN_SUMMARY ? summary : MarkdownSummaryUtils.summarize(content, 2);
         }
 
-        public LocalDateTime getScheduledAt() {
-            if (!isScheduled()) return null;
+        /**
+         * Returns the scheduled_at field as a LocalDateTime object if it is valid, or null if it is not.
+         * This method is used to determine the scheduled or published date of the blog post.
+         * 
+         * @return LocalDateTime representation of the scheduled_at field, or null if invalid.
+         */
+        public LocalDateTime getScheduledOrPublishedAt() {
             try {
+                if (scheduled_at.contains("T")) return LocalDateTime.parse(scheduled_at);
                 return LocalDate.parse(scheduled_at).atStartOfDay();
             } catch (Exception e) {
                 return null;
