@@ -177,10 +177,9 @@ public class BlogPostsTable extends Table {
      * @param summary A new brief summary or excerpt of the blog post.
      * @param content The new main content of the blog post in Markdown format.
      */
-    public static void updatePost(int id, String slug, BlogPostStatus status, LocalDateTime published_at, String title, String summary, String content) {
+    public static void updatePost(int id, String slug, LocalDateTime published_at, String title, String summary, String content) {
         UpdateManager.update(PhotonEngine.DATA_BASE, BlogPostsTable.class)
             .set("slug", slug)
-            .set("status", status)
             .set("published_at", published_at)
             .set("title", title)
             .set("summary", summary)

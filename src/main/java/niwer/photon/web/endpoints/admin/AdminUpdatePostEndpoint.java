@@ -14,7 +14,6 @@ import niwer.photon.objects.ObjectBlogPost;
 import niwer.photon.sql.BlogPostSourcesTable;
 import niwer.photon.sql.BlogPostTopicsTable;
 import niwer.photon.sql.BlogPostsTable;
-import niwer.photon.sql.BlogPostsTable.BlogPostStatus;
 import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.session.SessionManager;
 import niwer.photon.util.summaries.MarkdownSummaryUtils;
@@ -39,9 +38,6 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
                 return;
             }
             
-            final LocalDateTime PUBLISHED_AT = PAYLOAD.getScheduledOrPublishedAt();
-            final BlogPostStatus STATUS = PAYLOAD.getScheduledOrPublishedAt() != null ? BlogPostStatus.SCHEDULED : BlogPostStatus.PUBLISHED;
-
             final ObjectBlogPost EXISTING_POST = BlogPostsTable.getPostById(PAYLOAD.post_id());
             if (EXISTING_POST == null) {
                 handler.status(HttpStatus.NOT_FOUND).result("Blog post not found");
@@ -53,8 +49,7 @@ public class AdminUpdatePostEndpoint implements IEndpoint {
             BlogPostsTable.updatePost(
                 PAYLOAD.post_id(),
                 PAYLOAD.slug(),
-                STATUS,
-                PUBLISHED_AT,
+                PAYLOAD.getScheduledOrPublishedAt(),
                 PAYLOAD.title(),
                 PAYLOAD.summary(),
                 PAYLOAD.content()
