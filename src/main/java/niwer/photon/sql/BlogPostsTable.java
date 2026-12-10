@@ -184,6 +184,7 @@ public class BlogPostsTable extends Table {
             .set("title", title)
             .set("summary", summary)
             .set("content_markdown", content)
+            .set("updated_at", LocalDateTime.now()) // Make sure to update the updated_at timestamp whenever a post is modified
             .where(Expressions.isEqualTo("id", id))
             .execute();
     }
