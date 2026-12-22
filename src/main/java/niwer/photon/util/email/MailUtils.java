@@ -19,4 +19,16 @@ public class MailUtils {
     public static boolean isValidEmailSyntax(String email) {
         return email.length() <= 254 && EMAIL_PATTERN.matcher(email).matches();
     }
+
+    /**
+     * Checks if the provided URL is valid and starts with "http://", "https://", or "mailto:".
+     * 
+     * @param url The URL to check.
+     * @return The same URL if it is valid.
+     * @throws IllegalArgumentException if the URL is null or does not start with the required prefixes.
+     */
+    public static String checkedUrl(String url) {
+        if (url == null || !url.matches("(?i)(https?://|mailto:)\\S+")) throw new IllegalArgumentException("Links must start with http://, https:// or mailto:");
+        return url;
+    }
 }

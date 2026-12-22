@@ -101,12 +101,13 @@ The routes below are the ones typically called by the game client, launcher, Str
 	- `POST /email/contact` — Send a contact email to the configured support email address.
 		- Required body fields: `name`, `email`, `message`.
 		- Optional body field: `attachment` (file upload).
-		- Optional body field: `lang` (language code for localization).
+		- Optional body field: `lang`.
 
 - **Accounts**
 	- `POST /accounts/create_account` — Create an account.
 		- Required fields: `username`, `email`, `password`.
 		- Optional purchase flow fields: `token`.
+		- Optional field: `lang`.
 	- `POST /accounts/auth_account` — Log in and return `{ token, account }`.
 		- Required fields: `email`, `password`.
 	- `GET /accounts/me` — Return the current account.
@@ -117,8 +118,6 @@ The routes below are the ones typically called by the game client, launcher, Str
 		- Required JSON body field: `code` when 2FA is enabled; accepts a TOTP or one-time recovery code (recovery codes are consumed).
 		- Returns account, purchase, subscription, license, hardware, crash-report, anti-cheat-report, and linked Discord moderation data.
 		- Authentication secrets and purchase redemption references are excluded; moderator IDs and other users' license details are redacted.
-	- `POST /accounts/change_password` — Change a password.
-		- Required body fields: `email`, `currentPassword`, `newPassword`.
 	- `POST /accounts/update_profile` — Update username, email, or password.
 		- Required body fields: `uuid`, `currentPassword`, optional `username`, `email`, `newPassword`, `confirmPassword`.
 

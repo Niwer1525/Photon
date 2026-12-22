@@ -1,6 +1,5 @@
 package niwer.photon.util.email;
 
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import org.simplejavamail.api.email.EmailPopulatingBuilder;
@@ -18,7 +17,6 @@ import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.sql.MailTable;
 import niwer.photon.util.PhotonLogTypes;
-import niwer.photon.util.TranslationManager.Language;
 
 /**
  * Fluent wrapper around Simple Java Mail.
@@ -94,8 +92,9 @@ public final class Mail {
     /**
      * Renders mail/{lang}/{name}.html inside mail/layout.html.
      */
-    public Mail template(String name, Language lang, Map<String, String> variables) {
-        return html(MailTemplate.render(name, lang, variables));
+    public Mail template(MailTemplate template) {
+        if(template == null) throw new IllegalArgumentException("Mail template cannot be null.");
+        return html(template.toHtml());
     }
 
     public Mail attach(String fileName, byte[] data, String mimeType) {

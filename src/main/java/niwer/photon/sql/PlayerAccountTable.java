@@ -44,9 +44,10 @@ public class PlayerAccountTable extends Table {
      * @param username The desired username (must be unique)
      * @param email The email address (must be unique)
      * @param password The password (already hashed)
+     * @param language The user's preferred language
      * @return ObjectPlayerAccount if successful, null otherwise
      */
-    public static ObjectUserAccount createAccount(String username, String email, String password) {
+    public static ObjectUserAccount createAccount(String username, String email, String password, Language language) {
         if (username == null || email == null || password == null) {
             Console.log("Cannot create account with null parameters").type(PhotonLogTypes.SQL).error().container(PhotonEngine.LOGGER).send();
             return null;
@@ -74,8 +75,8 @@ public class PlayerAccountTable extends Table {
             return null;
         }
         
-        InsertionManager.insert(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "uuid", "username", "email", "password", "discordAuthCode")
-            .row(UniqueUserID, username.trim(), email.trim().toLowerCase(), hashedPassword, ObjectUserAccount.generateAuthCode())
+        InsertionManager.insert(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "uuid", "username", "email", "password", "discordAuthCode", "language")
+            .row(UniqueUserID, username.trim(), email.trim().toLowerCase(), hashedPassword, ObjectUserAccount.generateAuthCode(), language.name())
         .execute();
 
         return getAccountByUUID(UniqueUserID);

@@ -6,11 +6,15 @@ import java.util.regex.Pattern;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.lumen.Console;
+import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.store.PurchaseTable;
 import niwer.photon.util.PhotonLogTypes;
+import niwer.photon.util.TranslationManager.Language;
+import niwer.photon.util.email.Mail;
+import niwer.photon.util.email.MailTemplate;
 import niwer.photon.util.session.Session;
 import niwer.photon.util.session.SessionManager;
 import niwer.photon.util.session.SessionScope;
@@ -40,6 +44,7 @@ public class CreateAccountEndpoint implements IEndpoint {
             final String PASSWORD = handler.formParam("password");
             final String CONFIRM_PASSWORD = handler.formParam("confirm_password");
             final String CHECKOUT_SESSION_ID = EndpointUtils.firstNonBlank(handler.formParam("checkoutSessionId"), handler.formParam("token"));
+            final Language LANGUAGE = Language.fromString(handler.formParam("lang"));
     
             /* Ensure all parameters are provided */
             if(USERNAME == null || EMAIL == null || PASSWORD == null || CONFIRM_PASSWORD == null) {
@@ -89,7 +94,7 @@ public class CreateAccountEndpoint implements IEndpoint {
                 return;
             }
     
-            final ObjectUserAccount ACCOUNT = PlayerAccountTable.createAccount(USERNAME, EMAIL, PASSWORD);
+            final ObjectUserAccount ACCOUNT = PlayerAccountTable.createAccount(USERNAME, EMAIL, PASSWORD, LANGUAGE);
             if(ACCOUNT == null) {
                 handler.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Failed to create account");
                 return;
@@ -106,13 +111,32 @@ public class CreateAccountEndpoint implements IEndpoint {
                 return;
             }
     
-            // Mail.subject("Welcome to Photon")
-            // .to(address)
-            // .text("Hello " + userName + ",\n\nActivate your account: " + activationUrl)
-            // .template("welcome", lang, Map.of("userName", userName, "actionUrl", activationUrl))
-            // .send();
-            handler.status(HttpStatus.OK).json(new LoginResponse(SESSION.token(), SESSION.refreshToken(), ACCOUNT.payload()));
-            Console.log("A new account was created: %s (UUID: %s)", ACCOUNT.getUsername(), ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
+            /* Create a welcome email */
+            final var FUTURE = Mail.subject("Welcome")
+                .to(EMAIL) // Send welcome email to the new user
+                .template(
+                    MailTemplate.create(ACCOUNT.getLanguage())
+                        .title("Welcome!")
+                        .paragraph("Hello " + USERNAME + ",\n\nThank you for creating an account with us. We're excited to have you on board!")
+                        .row("Username", USERNAME)
+                        .row("Email", EMAIL)
+                        .paragraph("If you have any questions or need assistance, feel free to reach out at " + Directories.config().support_email + ".")
+                        .paragraph("Best regards,\nNiwer")
+                )
+                .send();
+            
+            handler.future(() ->
+                FUTURE
+                .thenRun(() -> {
+                    handler.status(HttpStatus.OK).json(new LoginResponse(SESSION.token(), SESSION.refreshToken(), ACCOUNT.payload()));
+                    Console.log("A new account was created: %s (UUID: %s)", ACCOUNT.getUsername(), ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
+                })
+                .exceptionally(ex -> {
+                    handler.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Failed to send welcome email: " + ex.getMessage());
+                    return null;
+                })
+            );
+            
         } catch (Exception e) {
             IEndpoint.handleException(CreateAccountEndpoint.class, handler, e);
         }

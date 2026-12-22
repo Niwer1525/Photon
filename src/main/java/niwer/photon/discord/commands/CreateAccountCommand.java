@@ -2,8 +2,11 @@ package niwer.photon.discord.commands;
 
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.interactions.modals.ModalMapping;
+import niwer.photon.discord.modal.EnumSelectorField;
+import niwer.photon.discord.modal.TextInputField;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
+import niwer.photon.util.TranslationManager.Language;
 
 /**
  * This command allows users to create a Photon account and link it to their Discord account.
@@ -31,7 +34,9 @@ public class CreateAccountCommand extends AbstractModalCommand {
                 
             new TextInputField("password_confirm", "Confirm Password", true)
                 .setMinLength(8)
-                .setPlaceholder("Confirm your password")
+                .setPlaceholder("Confirm your password"),
+
+            new EnumSelectorField("language", "Language", false, Language.class)
         );
     }
 
@@ -41,6 +46,7 @@ public class CreateAccountCommand extends AbstractModalCommand {
         final ModalMapping EMAIL_ARG = event.getValue("email");
         final ModalMapping PASSWORD_ARG = event.getValue("password");
         final ModalMapping PASSWORD_CONFIRM_ARG = event.getValue("password_confirm");
+        final ModalMapping LANGUAGE_ARG = event.getValue("language");
         if(USERNAME_ARG == null || EMAIL_ARG == null || PASSWORD_ARG == null || PASSWORD_CONFIRM_ARG == null) {
             event.reply("Missing required parameters.").setEphemeral(true).queue();
             return;
@@ -79,8 +85,10 @@ public class CreateAccountCommand extends AbstractModalCommand {
             return;
         }
 
+        final Language LANGUAGE = LANGUAGE_ARG != null ? Language.fromString(LANGUAGE_ARG.getAsString()) : Language.ENGLISH;
+
         /* Create the account */
-        final ObjectUserAccount ACCOUNT = PlayerAccountTable.createAccount(USERNAME, EMAIL, PASSWORD);
+        final ObjectUserAccount ACCOUNT = PlayerAccountTable.createAccount(USERNAME, EMAIL, PASSWORD, LANGUAGE);
         if(ACCOUNT == null) {
             event.reply("An error occurred while creating your account. Please try again later.").setEphemeral(true).queue();
             return;
