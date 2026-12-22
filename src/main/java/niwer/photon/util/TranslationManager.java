@@ -1,13 +1,15 @@
 package niwer.photon.util;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 
 import niwer.lumen.Console;
 import niwer.photon.PhotonEngine;
@@ -72,27 +74,15 @@ public class TranslationManager {
 	 * @see TranslationManager#load(String, String)
 	 */
 	private static void load(Language lang, String path) {
-		try(final InputStream STREAM = OperatingSystem.loadFile(path + "/lang_" + lang.code() + ".properties")) {
-			try(final BufferedReader READER = new BufferedReader(new InputStreamReader(STREAM, "UTF-8"))) {
-				/* Create a list to save the properties (keys and value) for this language */
-				final Map<String, String> PROPERTIES = new HashMap<String, String>();
+		try(final InputStream STREAM = OperatingSystem.loadFile(path + "/lang_" + lang.code() + ".properties");
+			final Reader READER = new InputStreamReader(STREAM, StandardCharsets.UTF_8)) {
 
-				String line;
-				while((line = READER.readLine()) !=null) {
-					if (line.startsWith("#") || line.startsWith("//") || line.trim().isEmpty()) continue; /* If the line is a comment or empty, ignore it */
+			final Properties PROPERTIES = new Properties();
+			PROPERTIES.load(READER); // Handles \n, \t, \\, \ uXXXX and comments
 
-					final int EQUALS_INDEX = line.indexOf("=");
-					if (EQUALS_INDEX == -1) continue; /* Skip lines without '=' */
-
-					PROPERTIES.put(
-						line.substring(0, EQUALS_INDEX), // Get the line from 0 to the first '='
-						line.substring(EQUALS_INDEX + 1) // Get the line from the first '=' to the end
-					);
-				}
-				
-				/* Added the properties to then required language */
-				TRANSLATIONS.put(lang, PROPERTIES);
-			}
+			final Map<String, String> VALUES = new HashMap<>();
+			PROPERTIES.stringPropertyNames().forEach(key -> VALUES.put(key, PROPERTIES.getProperty(key)));
+			TRANSLATIONS.put(lang, VALUES);
 		}
 		catch (IOException | NullPointerException e) {
 			Console.log("Error loading language file for " + lang.code() + ": " + e.getMessage()).type(PhotonLogTypes.NETWORK).error().container(PhotonEngine.LOGGER).send();

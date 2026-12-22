@@ -12,6 +12,7 @@ import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.store.PurchaseTable;
 import niwer.photon.util.PhotonLogTypes;
+import niwer.photon.util.TranslationManager;
 import niwer.photon.util.TranslationManager.Language;
 import niwer.photon.util.email.Mail;
 import niwer.photon.util.email.MailTemplate;
@@ -115,13 +116,13 @@ public class CreateAccountEndpoint implements IEndpoint {
             final var FUTURE = Mail.subject("Welcome")
                 .to(EMAIL) // Send welcome email to the new user
                 .template(
-                    MailTemplate.create(ACCOUNT.getLanguage())
-                        .title("Welcome!")
-                        .paragraph("Hello " + USERNAME + ",\n\nThank you for creating an account with us. We're excited to have you on board!")
-                        .row("Username", USERNAME)
-                        .row("Email", EMAIL)
-                        .paragraph("If you have any questions or need assistance, feel free to reach out at " + Directories.config().support_email + ".")
-                        .paragraph("Best regards,\nNiwer")
+                    MailTemplate.create(LANGUAGE)
+                        .title(TranslationManager.format(LANGUAGE, "mail.welcome.tile"))
+                        .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.first_paragraph", USERNAME))
+                        .row(TranslationManager.format(LANGUAGE, "mail.welcome.username_row"), USERNAME)
+                        .row(TranslationManager.format(LANGUAGE, "mail.welcome.email_row"), EMAIL)
+                        .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.second_paragraph", Directories.config().support_email))
+                        .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.third_paragraph"))
                 )
                 .send();
             

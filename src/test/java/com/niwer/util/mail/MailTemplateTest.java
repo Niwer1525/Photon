@@ -8,6 +8,7 @@ import niwer.photon.Directories;
 import niwer.photon.util.TranslationManager;
 import niwer.photon.util.TranslationManager.Language;
 import niwer.photon.util.email.MailTemplate;
+import niwer.photon.util.email.MailTheme;
 
 public class MailTemplateTest {
 
@@ -15,16 +16,19 @@ public class MailTemplateTest {
         TranslationManager.loadAllLanguages("lang");
         Directories.load();
 
+        final Language LANGUAGE = Language.FRENCH; // Change this to test different languages
+        final MailTheme THEME = MailTheme.DARK; // Change this to test different themes
         final String USERNAME = "JohnDoe";
         final String EMAIL = "john.doe@example.com";
 
-        final var WELCOME = MailTemplate.create(Language.FRENCH)
-            .title("Welcome!")
-            .paragraph("Hello " + USERNAME + ",\n\nThank you for creating an account with us. We're excited to have you on board!")
-            .row("Username", USERNAME)
-            .row("Email", EMAIL)
-            .paragraph("If you have any questions or need assistance, feel free to reach out at " + Directories.config().support_email + ".")
-            .paragraph("Best regards,\nNiwer")
+        final var WELCOME = MailTemplate.create(LANGUAGE)
+            .theme(THEME)
+            .title(TranslationManager.format(LANGUAGE, "mail.welcome.tile"))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.first_paragraph", USERNAME))
+            .row(TranslationManager.format(LANGUAGE, "mail.welcome.username_row"), USERNAME)
+            .row(TranslationManager.format(LANGUAGE, "mail.welcome.email_row"), EMAIL)
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.second_paragraph", Directories.config().support_email))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.third_paragraph"))
             .toHtml();
         writeToFile("welcome.html", WELCOME);
     }
