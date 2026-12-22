@@ -106,6 +106,11 @@ public class CreateAccountEndpoint implements IEndpoint {
                 return;
             }
     
+            // Mail.subject("Welcome to Photon")
+            // .to(address)
+            // .text("Hello " + userName + ",\n\nActivate your account: " + activationUrl)
+            // .template("welcome", lang, Map.of("userName", userName, "actionUrl", activationUrl))
+            // .send();
             handler.status(HttpStatus.OK).json(new LoginResponse(SESSION.token(), SESSION.refreshToken(), ACCOUNT.payload()));
             Console.log("A new account was created: %s (UUID: %s)", ACCOUNT.getUsername(), ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
         } catch (Exception e) {

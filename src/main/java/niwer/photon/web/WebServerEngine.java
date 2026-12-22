@@ -9,6 +9,7 @@ import niwer.lumen.Console;
 import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.util.PhotonLogTypes;
+import niwer.photon.web.endpoints.ContactEndpoint;
 import niwer.photon.web.endpoints.HomeEndpoint;
 import niwer.photon.web.endpoints.IEndpoint;
 import niwer.photon.web.endpoints.LicenseValidateEndpoint;
@@ -33,8 +34,8 @@ import niwer.photon.web.endpoints.accounts.totp.AuthAccount2FAEndpoint;
 import niwer.photon.web.endpoints.accounts.totp.Confirm2FAEndpoint;
 import niwer.photon.web.endpoints.accounts.totp.Disable2FAEndpoint;
 import niwer.photon.web.endpoints.accounts.totp.Setup2FAEndpoint;
-import niwer.photon.web.endpoints.admin.AdminCreatePostEndpoint;
 import niwer.photon.web.endpoints.admin.AdminBlogTopicsEndpoint;
+import niwer.photon.web.endpoints.admin.AdminCreatePostEndpoint;
 import niwer.photon.web.endpoints.admin.AdminDeleteBlogTopicEndpoint;
 import niwer.photon.web.endpoints.admin.AdminDeletePostEndpoint;
 import niwer.photon.web.endpoints.admin.AdminPostEndpoint;
@@ -44,9 +45,9 @@ import niwer.photon.web.endpoints.admin.AdminSqlEndpoint;
 import niwer.photon.web.endpoints.admin.AdminTableDataEndpoint;
 import niwer.photon.web.endpoints.admin.AdminTablesEndpoint;
 import niwer.photon.web.endpoints.admin.AdminUpdatePostEndpoint;
-import niwer.photon.web.endpoints.blog.PostEndpoint;
 import niwer.photon.web.endpoints.blog.BlogPostReactionEndpoint;
 import niwer.photon.web.endpoints.blog.BlogTopicsEndpoint;
+import niwer.photon.web.endpoints.blog.PostEndpoint;
 import niwer.photon.web.endpoints.blog.PostsEndpoint;
 import niwer.photon.web.endpoints.blog.PostsRssEndpoint;
 import niwer.photon.web.endpoints.game.AddAntiCheatReportEndpoint;
@@ -103,6 +104,10 @@ public class WebServerEngine {
                 IEndpoint.register(cfg, GetAssetsEndpoint.class);
                 IEndpoint.register(cfg, GetProductLatestVersionEndpoint.class);
                 IEndpoint.register(cfg, StatisticsEndpoint.class);
+                {
+                    /* E-Mail */
+                    IEndpoint.register(cfg, ContactEndpoint.class);
+                }
                 {
                     /* 2FA */
                     IEndpoint.register(cfg, Setup2FAEndpoint.class);

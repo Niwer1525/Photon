@@ -14,6 +14,7 @@ public class PhotonLogTypes {
     public static final ILogType DISCORD_BOT = new BasicLogType("DISCORD_BOT", EnumLogColor.CYAN);
     public static final ILogType WEB_SERVER = new BasicLogType("WEB_SERVER", EnumLogColor.YELLOW);
     public static final ILogType STRIPE = new BasicLogType("STRIPE", EnumLogColor.BLUE);
+    public static final ILogType EMAIL = new BasicLogType("EMAIL", EnumLogColor.WHITE);
 
     private PhotonLogTypes() {}
 

@@ -98,6 +98,10 @@ The routes below are the ones typically called by the game client, launcher, Str
 	- `GET /photon_logo` — Returns the Photon logo image.
 	- `GET /statistics` — Returns the stats (Github, Gists & Wakatime) for the defined user in the config file.
 	- `GET /stripe_prices` — Returns the Stripe prices for all active products defined in Stripe.
+	- `POST /email/contact` — Send a contact email to the configured support email address.
+		- Required body fields: `name`, `email`, `message`.
+		- Optional body field: `attachment` (file upload).
+		- Optional body field: `lang` (language code for localization).
 
 - **Accounts**
 	- `POST /accounts/create_account` — Create an account.

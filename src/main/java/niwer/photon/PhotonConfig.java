@@ -43,7 +43,8 @@ public class PhotonConfig {
     @SerializedName("github_username") public String github_username = ""; // GitHub username for API requests
 
     /* Mail */
-    @SerializedName("mail_sender_email") public String mail_sender_email = "sender@example.org";
+    @SerializedName("support_email") public String support_email = "contact@example.org";
+    @SerializedName("no_reply_email") public String no_reply_email = "no-reply@example.org";
     @SerializedName("mail_smtp_host") public String mail_smtp_host = "";
     @SerializedName("mail_smtp_port") public int mail_smtp_port = 587;
     @SerializedName("mail_username") public String mail_username = "";
@@ -69,11 +70,15 @@ public class PhotonConfig {
         return database_backup_file_prefix != null && !database_backup_file_prefix.isBlank() ? database_backup_file_prefix : "db_backup";
     }
 
-    public boolean hasEmailConfig() {
-        return mail_sender_email != null && !mail_sender_email.isBlank() &&
-            mail_smtp_host != null && !mail_smtp_host.isBlank() &&
-            mail_username != null && !mail_username.isBlank() &&
-            mail_password != null && !mail_password.isBlank();
+    public boolean hasSMTPConfig() {
+        return mail_smtp_host != null && !mail_smtp_host.isBlank() &&
+               mail_username != null && !mail_username.isBlank() &&
+               mail_password != null && !mail_password.isBlank();
+    }
+
+    public boolean hasEmailConfig(String email) {
+        if(!hasSMTPConfig()) return false;
+        return email != null && !email.isBlank(); // Check if the provided email is valid (not null or blank)
     }
 
     public boolean hasBotToken() {

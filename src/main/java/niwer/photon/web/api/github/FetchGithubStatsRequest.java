@@ -58,9 +58,9 @@ public class FetchGithubStatsRequest extends GithubApiRequest<FetchGithubStatsRe
         contributionCalendar { totalContributions }
         """;
 
-    // Request payload fields expected by the parent class / serializer
-    private final String query;
-    private final Map<String, Object> variables;
+    // Request payload fields expected by the parent class / serializer (Note these are not used directly in this class, but are required for serialization)
+    @SuppressWarnings("unused") private final String query;
+    @SuppressWarnings("unused") private final Map<String, Object> variables;
 
     public FetchGithubStatsRequest() {
         this(VIEWER_BASE_QUERY, Map.of());
