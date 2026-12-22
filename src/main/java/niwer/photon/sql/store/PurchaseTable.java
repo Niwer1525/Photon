@@ -1,4 +1,4 @@
-package niwer.photon.sql;
+package niwer.photon.sql.store;
 
 import java.util.Date;
 import java.util.List;

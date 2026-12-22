@@ -1,4 +1,4 @@
-package niwer.photon.sql;
+package niwer.photon.sql.blog;
 
 import java.time.LocalDate;
 import java.util.List;

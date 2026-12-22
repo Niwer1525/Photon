@@ -9,8 +9,8 @@ import java.util.Map;
 
 import com.google.gson.annotations.SerializedName;
 
-import niwer.photon.sql.BlogPostsTable.BlogPostStatus;
 import niwer.photon.objects.ObjectBlogTopic.AssignedTopicPayload;
+import niwer.photon.sql.blog.BlogPostsTable.BlogPostStatus;
 import niwer.photon.util.TranslationManager.Language;
 import niwer.queryon.SQLSerializable;
 import niwer.queryon.tables.api.IColumnField;

@@ -9,8 +9,8 @@ import com.stripe.param.checkout.SessionListParams;
 import niwer.lumen.Console;
 import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
-import niwer.photon.sql.PurchaseTable;
-import niwer.photon.sql.SubscriptionTable;
+import niwer.photon.sql.store.PurchaseTable;
+import niwer.photon.sql.store.SubscriptionTable;
 import niwer.photon.util.PhotonLogTypes;
 
 public final class StripeStartupSync {

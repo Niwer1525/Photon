@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.photon.objects.ObjectBlogPost;
-import niwer.photon.sql.BlogPostsTable;
+import niwer.photon.sql.blog.BlogPostsTable;
 import niwer.photon.util.RssFeedGenerator;
 import niwer.photon.util.TranslationManager.Language;
 import niwer.photon.web.HttpMethod;

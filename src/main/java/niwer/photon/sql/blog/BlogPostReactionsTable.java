@@ -1,4 +1,4 @@
-package niwer.photon.sql;
+package niwer.photon.sql.blog;
 
 import java.util.Arrays;
 import java.util.HashMap;

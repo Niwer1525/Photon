@@ -9,8 +9,8 @@ import niwer.photon.Directories;
 import niwer.photon.objects.ObjectPurchase;
 import niwer.photon.objects.ObjectSubscription;
 import niwer.photon.objects.ObjectUserAccount;
-import niwer.photon.sql.PurchaseTable;
-import niwer.photon.sql.SubscriptionTable;
+import niwer.photon.sql.store.PurchaseTable;
+import niwer.photon.sql.store.SubscriptionTable;
 
 public final class EntitlementManager {
 

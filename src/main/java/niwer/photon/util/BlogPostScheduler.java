@@ -4,7 +4,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import niwer.photon.sql.BlogPostsTable;
+import niwer.photon.sql.blog.BlogPostsTable;
 
 public class BlogPostScheduler implements Runnable {
 

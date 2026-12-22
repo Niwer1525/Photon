@@ -9,7 +9,7 @@ import niwer.lumen.Console;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
-import niwer.photon.sql.PurchaseTable;
+import niwer.photon.sql.store.PurchaseTable;
 import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.session.Session;
 import niwer.photon.util.session.SessionManager;

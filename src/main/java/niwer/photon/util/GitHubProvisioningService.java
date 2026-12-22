@@ -4,7 +4,7 @@ import niwer.lumen.Console;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectProduct;
 import niwer.photon.objects.ObjectPurchase;
-import niwer.photon.sql.PurchaseTable;
+import niwer.photon.sql.store.PurchaseTable;
 import niwer.photon.web.api.github.AddTeamMemberRequest;
 import niwer.photon.web.api.github.CreateRepositoryRequest;
 import niwer.photon.web.api.github.RemoveRepositoryCollaboratorRequest;

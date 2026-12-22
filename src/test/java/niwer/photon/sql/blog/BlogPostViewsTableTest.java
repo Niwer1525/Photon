@@ -1,4 +1,4 @@
-package niwer.photon.sql;
+package niwer.photon.sql.blog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

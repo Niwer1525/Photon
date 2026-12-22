@@ -11,7 +11,7 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.photon.Directories;
 import niwer.photon.objects.ObjectPurchase;
-import niwer.photon.sql.PurchaseTable;
+import niwer.photon.sql.store.PurchaseTable;
 import niwer.photon.util.stripe.StripeHelper;
 import niwer.photon.web.HttpMethod;
 import niwer.photon.web.endpoints.EndpointUtils;
