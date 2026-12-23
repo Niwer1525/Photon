@@ -113,7 +113,7 @@ public class CreateAccountEndpoint implements IEndpoint {
             }
     
             /* Create a welcome email */
-            final var FUTURE = Mail.subject(TranslationManager.format(LANGUAGE, "mail.welcome.subject"))
+            final var FUTURE = Mail.create(TranslationManager.format(LANGUAGE, "mail.welcome.subject"))
                 .to(EMAIL) // Send welcome email to the new user
                 .template(MailTemplate.create(LANGUAGE)
                     .title(TranslationManager.format(LANGUAGE, "mail.welcome.tile"))

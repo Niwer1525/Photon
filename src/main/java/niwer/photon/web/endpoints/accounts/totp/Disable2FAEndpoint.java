@@ -60,7 +60,7 @@ public class Disable2FAEndpoint implements IEndpoint {
             
             /* Send the mail */
             final Language LANGUAGE = FRESH_ACCOUNT.getLanguage();
-            Mail.subject(TranslationManager.format(LANGUAGE, "mail.disable_2fa.subject"))
+            Mail.create(TranslationManager.format(LANGUAGE, "mail.disable_2fa.subject"))
                 .to(FRESH_ACCOUNT.getEmail())
                 .template(MailTemplate.create(LANGUAGE)
                     .title(TranslationManager.format(LANGUAGE, "mail.disable_2fa.title"))

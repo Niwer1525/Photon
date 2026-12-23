@@ -51,7 +51,7 @@ public class ContactEndpoint implements IEndpoint {
             }
             
             /* Prepare the mail */
-            final Mail MAIL = Mail.subject("New message from " + senderName + " via contact form")
+            final Mail MAIL = Mail.create("New message from " + senderName + " via contact form")
                 .to(Directories.config().support_email)
                 .replyTo(senderName, VISITOR_EMAIL)
                 .text(senderName + " <" + VISITOR_EMAIL + ">\nMessage:\n\n" + MESSAGE);

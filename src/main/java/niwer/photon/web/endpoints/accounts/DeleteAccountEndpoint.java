@@ -87,7 +87,7 @@ public class DeleteAccountEndpoint implements IEndpoint {
             
             /* Send the mail */
             final Language LANGUAGE = account.getLanguage();
-            Mail.subject(TranslationManager.format(LANGUAGE, "mail.delete.subject"))
+            Mail.create(TranslationManager.format(LANGUAGE, "mail.delete.subject"))
                 .to(account.getEmail())
                 .template(MailTemplate.create(LANGUAGE)
                     .title(TranslationManager.format(LANGUAGE, "mail.delete_account.title"))

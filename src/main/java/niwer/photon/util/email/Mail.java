@@ -46,11 +46,11 @@ public final class Mail {
 
         this.SUBJECTG = SANATIZED_SUBJECT;
         this.EMAIL = EmailBuilder.startingBlank()
-            .from(SENDER_NAME, Directories.config().no_reply_email)
+            .from(SENDER_NAME, Directories.config().no_reply_email) // We're using the no-reply email as the sender since this class is only used for sending automated emails, not for receiving replies.
             .withSubject(SANATIZED_SUBJECT);
     }
 
-    public static Mail subject(String subject) {
+    public static Mail create(String subject) {
         return new Mail(subject);
     }
 

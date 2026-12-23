@@ -126,7 +126,7 @@ public class UpdateAccountSettingsEndpoint implements IEndpoint {
         // .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_language"), LANGUAGE.name()) //TODO Add language change support if needed
                 
         /* Send the mail */
-        Mail.subject(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.subject"))
+        Mail.create(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.subject"))
             .to(account.getEmail())
             .template(TEMPLATE)
             .send(); // No need to wait for the future, just fire and forget

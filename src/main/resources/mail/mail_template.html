@@ -7,32 +7,42 @@
     <style>
         body {
             margin: 0;
+            padding: 0;
+            background: {{background}};
+        }
+
+        .wrap {
             padding: 32px 12px;
             background: {{background}};
             color: {{text}};
             font: 15px/1.6 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;
         }
 
-        main {
+        .card {
             max-width: 600px;
-            margin: auto;
+            margin: 0 auto;
             background: {{card}};
             border: 1px solid {{border}};
             border-radius: 16px;
             overflow: hidden;
         }
 
-        article {
+        .content {
             padding: 32px 24px 8px;
         }
 
-        footer {
+        .footer {
             padding: 20px 24px;
             text-align: center;
             font-size: 13px;
             background: {{panel}};
             border-top: 1px solid {{border}};
-            border-radius: 0 0 15px 15px;
+        }
+
+        .footer a {
+            margin: 0 10px;
+            color: {{text}} !important;
+            text-decoration: none;
         }
 
         h1 {
@@ -70,12 +80,18 @@
         th {
             text-align: left;
             font-weight: 400;
+            color: {{text}};
         }
 
         td {
             text-align: right;
             font-weight: 700;
             color: {{title}};
+        }
+
+        td a {
+            color: {{title}} !important;
+            text-decoration: none;
         }
 
         code {
@@ -100,27 +116,23 @@
             padding: 12px 32px;
             border-radius: 50px;
             background: {{accent}};
-            color: {{onAccent}};
+            color: {{onAccent}} !important;
             font-size: 14px;
             font-weight: 600;
-            text-decoration: none;
-        }
-
-        footer a {
-            margin: 0 10px;
-            color: {{text}};
             text-decoration: none;
         }
     </style>
 </head>
 <body>
-    <main>
-        <article>
-            {{body}}
-        </article>
-        <footer>
-            {{footer}}
-        </footer>
-    </main>
+    <div class="wrap">
+        <div class="card">
+            <div class="content">
+                {{body}}
+            </div>
+            <div class="footer">
+                {{footer}}
+            </div>
+        </div>
+    </div>
 </body>
 </html>

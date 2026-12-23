@@ -7,6 +7,7 @@ import niwer.lumen.Console;
 import niwer.photon.Directories;
 import niwer.photon.util.TranslationManager;
 import niwer.photon.util.TranslationManager.Language;
+import niwer.photon.util.email.Mail;
 import niwer.photon.util.email.MailTemplate;
 import niwer.photon.util.email.MailTheme;
 
@@ -33,8 +34,9 @@ public class MailTemplateTest {
             .paragraph("This is a test of the full mail template with various components.")
             .divider()
             .code("package com.example; \n public class Test {}")
-            .toHtml();
-        writeToFile("full_template.html", FULL_TEMPLATE);
+            ;
+        writeToFile("full_template.html", FULL_TEMPLATE.toHtml());
+        // sendMail(FULL_TEMPLATE);
 
         final var WELCOME = MailTemplate.create(LANGUAGE)
             .theme(THEME)
@@ -44,31 +46,31 @@ public class MailTemplateTest {
             .row(TranslationManager.format(LANGUAGE, "mail.welcome.email_row"), EMAIL)
             .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.second_paragraph", Directories.config().support_email))
             .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.third_paragraph"))
-            .toHtml();
-        writeToFile("welcome.html", WELCOME);
+            ;
+        writeToFile("welcome.html", WELCOME.toHtml());
 
         final var DELETE_ACCOUNT = MailTemplate.create(LANGUAGE)
             .theme(THEME)
             .title(TranslationManager.format(LANGUAGE, "mail.delete_account.title"))
             .paragraph(TranslationManager.format(LANGUAGE, "mail.delete_account.first_paragraph", USERNAME))
             .paragraph(TranslationManager.format(LANGUAGE, "mail.delete_account.second_paragraph", Directories.config().support_email))
-            .toHtml();
-        writeToFile("delete_account.html", DELETE_ACCOUNT);
+            ;
+        writeToFile("delete_account.html", DELETE_ACCOUNT.toHtml());
 
         final var DISABLE_2FA = MailTemplate.create(LANGUAGE)
             .theme(THEME)
             .title(TranslationManager.format(LANGUAGE, "mail.disable_2fa.title"))
             .paragraph(TranslationManager.format(LANGUAGE, "mail.disable_2fa.first_paragraph", USERNAME, Directories.config().support_email))
-            .toHtml();
-        writeToFile("disable_2fa.html", DISABLE_2FA);
+            ;
+        writeToFile("disable_2fa.html", DISABLE_2FA.toHtml());
 
         final var ENABLE_2FA = MailTemplate.create(LANGUAGE)
             .theme(THEME)
             .title(TranslationManager.format(LANGUAGE, "mail.enable_2fa.title"))
             .paragraph(TranslationManager.format(LANGUAGE, "mail.enable_2fa.first_paragraph", USERNAME))
             .paragraph(TranslationManager.format(LANGUAGE, "mail.enable_2fa.second_paragraph", Directories.config().support_email))
-            .toHtml();
-        writeToFile("enable_2fa.html", ENABLE_2FA);
+            ;
+        writeToFile("enable_2fa.html", ENABLE_2FA.toHtml());
 
         final var ACCOUNT_SETTINGS_UPDATED = MailTemplate.create(LANGUAGE)
             .theme(THEME)
@@ -79,8 +81,16 @@ public class MailTemplateTest {
             .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_language"), LANGUAGE.name())
             .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_password"), "********")
             .paragraph(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.second_paragraph", Directories.config().support_email))
-            .toHtml();
-        writeToFile("account_settings_updated.html", ACCOUNT_SETTINGS_UPDATED);
+            ;
+        writeToFile("account_settings_updated.html", ACCOUNT_SETTINGS_UPDATED.toHtml());
+    }
+
+    @SuppressWarnings("unused")
+    private static void sendMail(MailTemplate template) {
+        Mail.create("Test of the mail template: " + template.getClass().getSimpleName())
+            .to(Directories.config().support_email)
+            .template(template)
+            .send();
     }
 
     private static String getUserDownloadsDir() {
