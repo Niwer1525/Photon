@@ -46,6 +46,26 @@ public class MailTemplateTest {
             .paragraph(TranslationManager.format(LANGUAGE, "mail.disable_2fa.first_paragraph", USERNAME, Directories.config().support_email))
             .toHtml();
         writeToFile("disable_2fa.html", DISABLE_2FA);
+
+        final var ENABLE_2FA = MailTemplate.create(LANGUAGE)
+            .theme(THEME)
+            .title(TranslationManager.format(LANGUAGE, "mail.enable_2fa.title"))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.enable_2fa.first_paragraph", USERNAME))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.enable_2fa.second_paragraph", Directories.config().support_email))
+            .toHtml();
+        writeToFile("enable_2fa.html", ENABLE_2FA);
+
+        final var ACCOUNT_SETTINGS_UPDATED = MailTemplate.create(LANGUAGE)
+            .theme(THEME)
+            .title(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.title"))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.first_paragraph"))
+            .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_username"), USERNAME)
+            .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_email"), EMAIL)
+            .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_language"), LANGUAGE.name())
+            .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_password"), "********")
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.second_paragraph", Directories.config().support_email))
+            .toHtml();
+        writeToFile("account_settings_updated.html", ACCOUNT_SETTINGS_UPDATED);
     }
 
     private static String getUserDownloadsDir() {

@@ -7,12 +7,17 @@ import java.util.concurrent.TimeUnit;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.lumen.Console;
+import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.RecoveryCodesTable;
 import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.TotpManager;
+import niwer.photon.util.TranslationManager;
+import niwer.photon.util.TranslationManager.Language;
+import niwer.photon.util.email.Mail;
+import niwer.photon.util.email.MailTemplate;
 import niwer.photon.util.session.SessionManager;
 import niwer.photon.web.HttpMethod;
 import niwer.photon.web.endpoints.EndpointUtils;
@@ -43,11 +48,22 @@ public class Confirm2FAEndpoint implements IEndpoint {
                 ctx.status(HttpStatus.BAD_REQUEST).result("Missing 2FA code");
                 return;
             }
-    
+            
             final ObjectUserAccount FRESH_ACCOUNT = PlayerAccountTable.getAccountByUUID(ACCOUNT.getUuid()); // Fetch fresh copy of the account with the TOTP secret
             if (FRESH_ACCOUNT != null && TotpManager.verifyCode(FRESH_ACCOUNT.getTotpSecret(), code)) {
                 PlayerAccountTable.setTotpEnabled(FRESH_ACCOUNT.getUuid(), true);
                 final List<String> PLAIN_RECOVERY_CODES = RecoveryCodesTable.generateAndSaveCodes(FRESH_ACCOUNT.getUuid());
+
+                /* Send the mail */
+                final Language LANGUAGE = FRESH_ACCOUNT.getLanguage();
+                Mail.subject(TranslationManager.format(LANGUAGE, "mail.enable_2fa.subject"))
+                    .to(FRESH_ACCOUNT.getEmail())
+                    .template(MailTemplate.create(LANGUAGE)
+                        .title(TranslationManager.format(LANGUAGE, "mail.enable_2fa.title"))
+                        .paragraph(TranslationManager.format(LANGUAGE, "mail.enable_2fa.first_paragraph", FRESH_ACCOUNT.getUsername()))
+                        .paragraph(TranslationManager.format(LANGUAGE, "mail.enable_2fa.second_paragraph", Directories.config().support_email))
+                    )
+                    .send(); // No need to wait for the future, just fire and forget
 
                 ctx.status(HttpStatus.OK).json(Map.of("recovery_codes", PLAIN_RECOVERY_CODES)); // Send the plaintext recovery codes to the user (they should be shown only once)
                 Console.log("2FA enabled for account %s (UUID: %s)", ACCOUNT.getUsername(), ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();

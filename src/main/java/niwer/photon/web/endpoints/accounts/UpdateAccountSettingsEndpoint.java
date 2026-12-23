@@ -4,11 +4,16 @@ import java.util.concurrent.TimeUnit;
 
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import niwer.photon.Directories;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.util.GsonUtils;
 import niwer.photon.util.HashUtils;
 import niwer.photon.util.TotpManager;
+import niwer.photon.util.TranslationManager;
+import niwer.photon.util.TranslationManager.Language;
+import niwer.photon.util.email.Mail;
+import niwer.photon.util.email.MailTemplate;
 import niwer.photon.web.HttpMethod;
 import niwer.photon.web.endpoints.IEndpoint;
 
@@ -78,6 +83,13 @@ public class UpdateAccountSettingsEndpoint implements IEndpoint {
             return;
         }
 
+        /* Create the mail template, we'll update it with the changes */
+        final Language LANGUAGE = account.getLanguage();
+        final MailTemplate TEMPLATE = MailTemplate.create(LANGUAGE)
+            .title(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.title"))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.first_paragraph"))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.second_paragraph", Directories.config().support_email));
+
         if (!nextUsername.equalsIgnoreCase(account.getUsername())) {
             final ObjectUserAccount existingUsername = PlayerAccountTable.getAccountByUsername(nextUsername);
             if (existingUsername != null && !existingUsername.getUuid().equals(account.getUuid())) {
@@ -85,6 +97,7 @@ public class UpdateAccountSettingsEndpoint implements IEndpoint {
                 return;
             }
             PlayerAccountTable.setUsername(account.getUuid(), nextUsername);
+            TEMPLATE.row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_username"), nextUsername);
         }
 
         if (!nextEmail.equalsIgnoreCase(account.getEmail())) {
@@ -94,6 +107,7 @@ public class UpdateAccountSettingsEndpoint implements IEndpoint {
                 return;
             }
             PlayerAccountTable.setEmail(account.getUuid(), nextEmail);
+            TEMPLATE.row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_email"), nextEmail);
         }
 
         if (nextPassword != null && !nextPassword.isBlank()) {
@@ -106,8 +120,17 @@ public class UpdateAccountSettingsEndpoint implements IEndpoint {
                 return;
             }
             PlayerAccountTable.setPassword(account.getUuid(), nextPassword);
+            TEMPLATE.row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_password"), "*".repeat(nextPassword.length()));
         }
-        
+
+        // .row(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.type.new_language"), LANGUAGE.name()) //TODO Add language change support if needed
+                
+        /* Send the mail */
+        Mail.subject(TranslationManager.format(LANGUAGE, "mail.account_settings_updated.subject"))
+            .to(account.getEmail())
+            .template(TEMPLATE)
+            .send(); // No need to wait for the future, just fire and forget
+
         final ObjectUserAccount updatedAccount = PlayerAccountTable.getAccountByUUID(account.getUuid());
         handler.json(updatedAccount == null ? account.payload() : updatedAccount.payload());
     }
