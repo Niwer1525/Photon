@@ -21,6 +21,21 @@ public class MailTemplateTest {
         final String USERNAME = "JohnDoe";
         final String EMAIL = "john.doe@example.com";
 
+        final var FULL_TEMPLATE = MailTemplate.create(LANGUAGE)
+            .theme(THEME)
+            .title("Full Mail Template Test")
+            .paragraph("This is a test of the full mail template with various components.")
+            .button("MY_BUTTON", "https://example.com")
+            .row("Your Username", USERNAME)
+            .row("Your Email", EMAIL)
+            .paragraph("This is a test of the full mail template with various components.")
+            .divider()
+            .paragraph("This is a test of the full mail template with various components.")
+            .divider()
+            .code("package com.example; \n public class Test {}")
+            .toHtml();
+        writeToFile("full_template.html", FULL_TEMPLATE);
+
         final var WELCOME = MailTemplate.create(LANGUAGE)
             .theme(THEME)
             .title(TranslationManager.format(LANGUAGE, "mail.welcome.tile"))
