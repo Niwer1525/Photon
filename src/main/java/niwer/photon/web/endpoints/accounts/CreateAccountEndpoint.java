@@ -113,16 +113,15 @@ public class CreateAccountEndpoint implements IEndpoint {
             }
     
             /* Create a welcome email */
-            final var FUTURE = Mail.subject("Welcome")
+            final var FUTURE = Mail.subject(TranslationManager.format(LANGUAGE, "mail.welcome.subject"))
                 .to(EMAIL) // Send welcome email to the new user
-                .template(
-                    MailTemplate.create(LANGUAGE)
-                        .title(TranslationManager.format(LANGUAGE, "mail.welcome.tile"))
-                        .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.first_paragraph", USERNAME))
-                        .row(TranslationManager.format(LANGUAGE, "mail.welcome.username_row"), USERNAME)
-                        .row(TranslationManager.format(LANGUAGE, "mail.welcome.email_row"), EMAIL)
-                        .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.second_paragraph", Directories.config().support_email))
-                        .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.third_paragraph"))
+                .template(MailTemplate.create(LANGUAGE)
+                    .title(TranslationManager.format(LANGUAGE, "mail.welcome.tile"))
+                    .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.first_paragraph", USERNAME))
+                    .row(TranslationManager.format(LANGUAGE, "mail.welcome.username_row"), USERNAME)
+                    .row(TranslationManager.format(LANGUAGE, "mail.welcome.email_row"), EMAIL)
+                    .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.second_paragraph", Directories.config().support_email))
+                    .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.third_paragraph"))
                 )
                 .send();
             

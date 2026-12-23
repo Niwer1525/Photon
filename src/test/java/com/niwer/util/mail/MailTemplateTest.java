@@ -16,7 +16,7 @@ public class MailTemplateTest {
         TranslationManager.loadAllLanguages("lang");
         Directories.load();
 
-        final Language LANGUAGE = Language.FRENCH; // Change this to test different languages
+        final Language LANGUAGE = Language.ENGLISH; // Change this to test different languages
         final MailTheme THEME = MailTheme.DARK; // Change this to test different themes
         final String USERNAME = "JohnDoe";
         final String EMAIL = "john.doe@example.com";
@@ -31,6 +31,14 @@ public class MailTemplateTest {
             .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.third_paragraph"))
             .toHtml();
         writeToFile("welcome.html", WELCOME);
+
+        final var DELETE_ACCOUNT = MailTemplate.create(LANGUAGE)
+            .theme(THEME)
+            .title(TranslationManager.format(LANGUAGE, "mail.delete_account.title"))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.delete_account.first_paragraph", USERNAME))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.delete_account.second_paragraph", Directories.config().support_email))
+            .toHtml();
+        writeToFile("delete_account.html", DELETE_ACCOUNT);
     }
 
     private static String getUserDownloadsDir() {

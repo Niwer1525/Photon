@@ -5,12 +5,17 @@ import java.util.concurrent.TimeUnit;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.lumen.Console;
+import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.util.HashUtils;
 import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.TotpManager;
+import niwer.photon.util.TranslationManager;
+import niwer.photon.util.TranslationManager.Language;
+import niwer.photon.util.email.Mail;
+import niwer.photon.util.email.MailTemplate;
 import niwer.photon.util.session.SessionManager;
 import niwer.photon.web.HttpMethod;
 import niwer.photon.web.endpoints.EndpointUtils;
@@ -70,16 +75,27 @@ public class DeleteAccountEndpoint implements IEndpoint {
                     return;
                 }
             }
-    
+            
             /* Soft delete flag */
             if (!PlayerAccountTable.markPendingDeletion(account.getUuid())) {
                 handler.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Failed to initiate account deletion");
                 return;
             }
-    
+            
             /* Invalidate all active user & admin sessions */
             SessionManager.revokeAllSessions(account.getUuid());
-    
+            
+            /* Send the mail */
+            final Language LANGUAGE = account.getLanguage();
+            Mail.subject(TranslationManager.format(LANGUAGE, "mail.delete.subject"))
+                .to(account.getEmail())
+                .template(MailTemplate.create(LANGUAGE)
+                    .title(TranslationManager.format(LANGUAGE, "mail.delete_account.title"))
+                    .paragraph(TranslationManager.format(LANGUAGE, "mail.delete_account.first_paragraph", account.getUsername()))
+                    .paragraph(TranslationManager.format(LANGUAGE, "mail.delete_account.second_paragraph", Directories.config().support_email))
+                )
+                .send(); // No need to wait for the future, just fire and forget
+
             /* Clear auth and admin cookies */
             handler.res().addHeader("Set-Cookie", "photon_admin=; HttpOnly; Path=/; Max-Age=0; SameSite=Strict");
             handler.res().addHeader("Set-Cookie", "photon_csrf=; Path=/; Max-Age=0; SameSite=Strict");
