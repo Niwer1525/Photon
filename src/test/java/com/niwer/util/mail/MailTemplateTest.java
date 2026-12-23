@@ -39,6 +39,13 @@ public class MailTemplateTest {
             .paragraph(TranslationManager.format(LANGUAGE, "mail.delete_account.second_paragraph", Directories.config().support_email))
             .toHtml();
         writeToFile("delete_account.html", DELETE_ACCOUNT);
+
+        final var DISABLE_2FA = MailTemplate.create(LANGUAGE)
+            .theme(THEME)
+            .title(TranslationManager.format(LANGUAGE, "mail.disable_2fa.title"))
+            .paragraph(TranslationManager.format(LANGUAGE, "mail.disable_2fa.first_paragraph", USERNAME, Directories.config().support_email))
+            .toHtml();
+        writeToFile("disable_2fa.html", DISABLE_2FA);
     }
 
     private static String getUserDownloadsDir() {

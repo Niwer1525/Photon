@@ -5,12 +5,17 @@ import java.util.concurrent.TimeUnit;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.lumen.Console;
+import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.RecoveryCodesTable;
 import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.TotpManager;
+import niwer.photon.util.TranslationManager;
+import niwer.photon.util.TranslationManager.Language;
+import niwer.photon.util.email.Mail;
+import niwer.photon.util.email.MailTemplate;
 import niwer.photon.util.session.SessionManager;
 import niwer.photon.web.HttpMethod;
 import niwer.photon.web.endpoints.EndpointUtils;
@@ -52,7 +57,17 @@ public class Disable2FAEndpoint implements IEndpoint {
             PlayerAccountTable.setTotpEnabled(FRESH_ACCOUNT.getUuid(), false);
             PlayerAccountTable.setTotpSecret(FRESH_ACCOUNT.getUuid(), null);
             RecoveryCodesTable.deleteAllCodesForUser(FRESH_ACCOUNT.getUuid()); // Remove all recovery codes for the user since 2FA is being disabled
-    
+            
+            /* Send the mail */
+            final Language LANGUAGE = FRESH_ACCOUNT.getLanguage();
+            Mail.subject(TranslationManager.format(LANGUAGE, "mail.disable_2fa.subject"))
+                .to(FRESH_ACCOUNT.getEmail())
+                .template(MailTemplate.create(LANGUAGE)
+                    .title(TranslationManager.format(LANGUAGE, "mail.disable_2fa.title"))
+                    .paragraph(TranslationManager.format(LANGUAGE, "mail.disable_2fa.first_paragraph", FRESH_ACCOUNT.getUsername(), Directories.config().support_email))
+                )
+                .send(); // No need to wait for the future, just fire and forget
+
             handler.status(HttpStatus.OK).result("2FA disabled successfully");
             Console.log("2FA disabled for account %s (UUID: %s)", FRESH_ACCOUNT.getUsername(), FRESH_ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
         } catch (Exception e) {

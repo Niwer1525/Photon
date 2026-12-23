@@ -107,7 +107,7 @@ public class UpdateAccountSettingsEndpoint implements IEndpoint {
             }
             PlayerAccountTable.setPassword(account.getUuid(), nextPassword);
         }
-
+        
         final ObjectUserAccount updatedAccount = PlayerAccountTable.getAccountByUUID(account.getUuid());
         handler.json(updatedAccount == null ? account.payload() : updatedAccount.payload());
     }
