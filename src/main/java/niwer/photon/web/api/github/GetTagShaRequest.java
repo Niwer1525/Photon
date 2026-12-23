@@ -12,7 +12,6 @@ import niwer.photon.web.HttpMethod;
 
 /**
  * Get the sha of tags inside a GitHub repository.
- * TODO : In the future, this should be replaced by modrinth for all projects that are hosted there.
  * 
  * @author Niwer
  */

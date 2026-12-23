@@ -13,7 +13,6 @@ import niwer.photon.web.endpoints.IEndpoint;
 
 /**
  * Serves mod update files from GitHub releases.
- * TODO : In the future, this should be replaced by modrinth for all projects that are hosted there.
  * 
  * @author Niwer
  */

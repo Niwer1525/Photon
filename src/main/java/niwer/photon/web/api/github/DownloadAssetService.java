@@ -15,11 +15,9 @@ import niwer.photon.web.HttpMethod;
 
 /**
  * This will download assets from GitHub releases.
- * TODO : In the future, this should be replaced by modrinth for all projects that are hosted there.
  * 
  * @author Niwer
  */
-
 public class DownloadAssetService extends GithubApiRequest<InputStream> {
 
     private final String owner;
