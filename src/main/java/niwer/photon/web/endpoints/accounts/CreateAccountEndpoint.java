@@ -113,7 +113,7 @@ public class CreateAccountEndpoint implements IEndpoint {
             }
     
             /* Create a welcome email */
-            final var FUTURE = Mail.create(TranslationManager.format(LANGUAGE, "mail.welcome.subject"))
+            Mail.create(TranslationManager.format(LANGUAGE, "mail.welcome.subject"))
                 .to(EMAIL) // Send welcome email to the new user
                 .template(MailTemplate.create(LANGUAGE)
                     .title(TranslationManager.format(LANGUAGE, "mail.welcome.tile"))
@@ -123,20 +123,10 @@ public class CreateAccountEndpoint implements IEndpoint {
                     .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.second_paragraph", Directories.config().support_email))
                     .paragraph(TranslationManager.format(LANGUAGE, "mail.welcome.third_paragraph"))
                 )
-                .send();
+                .send(); // Send the email, but don't block the response on it
             
-            handler.future(() ->
-                FUTURE
-                .thenRun(() -> {
-                    handler.status(HttpStatus.OK).json(new LoginResponse(SESSION.token(), SESSION.refreshToken(), ACCOUNT.payload()));
-                    Console.log("A new account was created: %s (UUID: %s)", ACCOUNT.getUsername(), ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
-                })
-                .exceptionally(ex -> {
-                    handler.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Failed to send welcome email: " + ex.getMessage());
-                    return null;
-                })
-            );
-            
+            handler.status(HttpStatus.OK).json(new LoginResponse(SESSION.token(), SESSION.refreshToken(), ACCOUNT.payload()));
+            Console.log("A new account was created: %s (UUID: %s)", ACCOUNT.getUsername(), ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
         } catch (Exception e) {
             IEndpoint.handleException(CreateAccountEndpoint.class, handler, e);
         }

@@ -40,7 +40,10 @@ public final class Mail {
 
     private Mail(String subject) {
         if(subject == null || subject.isBlank()) throw new IllegalArgumentException("Email subject cannot be null or blank.");
-        if(!Directories.config().hasEmailConfig(Directories.config().no_reply_email)) throw new IllegalStateException("Mail configuration is not set.");
+        if(!Directories.config().hasEmailConfig(Directories.config().no_reply_email)) {
+            if(Directories.config().isDevEnvironment()) Console.debug("Mail configuration is not set. Emails will not be sent in dev environment.");
+            else throw new IllegalArgumentException("Mail configuration is not set."); // We do this check only for non-dev environments, since in dev we don't want to require a valid email configuration.
+        }
 
         final String SANATIZED_SUBJECT = subject.replaceAll("[\\r\\n]+", " "); // Prevent header injection
 
@@ -116,6 +119,7 @@ public final class Mail {
     public CompletableFuture<Void> send() {
         if(!hasRecipient) throw new IllegalStateException("Email has no recipient.");
         if(!hasText && !hasHtml) throw new IllegalStateException("Email has no body.");
+        if(!Directories.config().hasSMTPConfig() && Directories.config().isDevEnvironment()) return CompletableFuture.completedFuture(null); // In dev env, if the SMTP isn't configured, we just skip sending the email. This is useful for local development where you don't want to send real emails.
 
         return mailer().sendMail(EMAIL.buildEmail()).whenComplete((ok, error) -> {
             if(error != null) Console.log("Failed to send email.", error).sendToProcessor().error().container(PhotonEngine.LOGGER).type(PhotonLogTypes.EMAIL).send();
