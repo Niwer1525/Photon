@@ -9,7 +9,7 @@ public class ObjectBlogPostView extends SQLSerializable<ObjectBlogPostView> {
     private Integer id;
 
     @IColumnField(name = "view_key", notNull = true, unique = true, charLimit = 128)
-    private String viewKey;
+    private String viewKey; // A unique key generated for each view, based on post ID, visitor ID, and date. This key is used to prevent duplicate views from the same visitor on the same day.
 
     @IColumnField(name = "post_id", notNull = true)
     private Integer postId;

@@ -66,7 +66,7 @@ public class Confirm2FAEndpoint implements IEndpoint {
                     .send(); // No need to wait for the future, just fire and forget
 
                 ctx.status(HttpStatus.OK).json(Map.of("recovery_codes", PLAIN_RECOVERY_CODES)); // Send the plaintext recovery codes to the user (they should be shown only once)
-                Console.log("2FA enabled for account %s (UUID: %s)", ACCOUNT.getUsername(), ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
+                Console.log("2FA enabled for account %s", ACCOUNT.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
             } else ctx.status(HttpStatus.BAD_REQUEST).result("Invalid 2FA code");
         } catch (Exception e) {
             IEndpoint.handleException(Confirm2FAEndpoint.class, ctx, e);

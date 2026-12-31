@@ -62,6 +62,8 @@ public class PhotonConfig {
     @SerializedName("totp_issuer") private String totp_issuer = "Photon";
     @SerializedName("totp_secret") private String totp_secret = HashUtils.generateRandomSaltBase64(32); // Default TOTP secret (hashed for security)
 
+    @SerializedName("hmac_secret") private String hmac_secret = HashUtils.generateRandomSaltBase64(32); // Default HMAC secret (hashed for security)
+
     public boolean isEmpty() {
         return this.equals(PhotonConfig.DEFAULT);
     }
@@ -125,5 +127,9 @@ public class PhotonConfig {
 
     public byte[] getTotpSecretBytes() {
         return totp_secret != null && !totp_secret.isBlank() ? Base64.getDecoder().decode(totp_secret) : new byte[0];
+    }
+
+    public byte[] getHmacSecretBytes() {
+        return hmac_secret != null && !hmac_secret.isBlank() ? Base64.getDecoder().decode(hmac_secret) : new byte[0];
     }
 }

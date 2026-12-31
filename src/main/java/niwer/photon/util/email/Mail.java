@@ -32,7 +32,7 @@ public final class Mail {
     private static Mailer mailer; // Created on first use, never at class loading
 
     private final EmailPopulatingBuilder EMAIL;
-    private final String SUBJECTG;
+    private final String SUBJECT;
     
     private boolean hasRecipient;
     private boolean hasText;
@@ -47,7 +47,7 @@ public final class Mail {
 
         final String SANATIZED_SUBJECT = subject.replaceAll("[\\r\\n]+", " "); // Prevent header injection
 
-        this.SUBJECTG = SANATIZED_SUBJECT;
+        this.SUBJECT = SANATIZED_SUBJECT;
         this.EMAIL = EmailBuilder.startingBlank()
             .from(SENDER_NAME, Directories.config().no_reply_email) // We're using the no-reply email as the sender since this class is only used for sending automated emails, not for receiving replies.
             .withSubject(SANATIZED_SUBJECT);
@@ -124,8 +124,8 @@ public final class Mail {
         return mailer().sendMail(EMAIL.buildEmail()).whenComplete((ok, error) -> {
             if(error != null) Console.log("Failed to send email.", error).sendToProcessor().error().container(PhotonEngine.LOGGER).type(PhotonLogTypes.EMAIL).send();
             if(ok != null) {
-                MailTable.saveMail(this.SUBJECTG);
-                Console.log("Email sent successfully: %s", this.SUBJECTG).sendToProcessor().type(PhotonLogTypes.EMAIL).container(PhotonEngine.LOGGER).send();
+                MailTable.saveMail(this.SUBJECT);
+                Console.log("Email sent successfully: %s", this.SUBJECT).sendToProcessor().type(PhotonLogTypes.EMAIL).container(PhotonEngine.LOGGER).send();
             }
         });
     }

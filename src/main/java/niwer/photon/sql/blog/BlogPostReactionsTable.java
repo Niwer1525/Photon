@@ -5,10 +5,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectBlogPostReaction;
 import niwer.photon.objects.ObjectBlogPostReaction.ReactionSummary;
 import niwer.photon.objects.ObjectBlogPostReaction.ReactionType;
+import niwer.photon.util.HashUtils;
 import niwer.queryon.DataBase;
 import niwer.queryon.queries.Expressions;
 import niwer.queryon.queries.interaction.InsertionManager;
@@ -28,6 +30,10 @@ public class BlogPostReactionsTable extends Table {
         return "blog_post_reactions";
     }
 
+    private static String visitorHash(int postId, String visitorId) {
+        return HashUtils.hmac("reaction:" + postId + ":" + visitorId, Directories.config().getHmacSecretBytes());
+    }
+
     /**
      * Set the reaction for a given post id and visitor id. If a reaction already exists for the given post and visitor, it will be updated to the new type.
      * 
@@ -36,9 +42,10 @@ public class BlogPostReactionsTable extends Table {
      * @param type The type of reaction to set for the given post and visitor.
      */
     public static void setReaction(int postId, String visitorId, ReactionType type) {
-        final String VOTE_KEY = postId + ":" + visitorId;
+        final String HASHED_VISITOR_ID = visitorHash(postId, visitorId);
+        final String VOTE_KEY = postId + ":" + HASHED_VISITOR_ID;
         InsertionManager.insert(PhotonEngine.DATA_BASE, BlogPostReactionsTable.class, "vote_key", "post_id", "visitor_id", "reaction_type")
-            .row(VOTE_KEY, postId, visitorId, type.id())
+            .row(VOTE_KEY, postId, HASHED_VISITOR_ID, type.id())
             .onConflictDoUpdate(
                 UpdateManager.update(PhotonEngine.DATA_BASE, BlogPostReactionsTable.class)
                     .set("reaction_type", type.id())
@@ -64,7 +71,8 @@ public class BlogPostReactionsTable extends Table {
         String selectedType = null;
         for (ObjectBlogPostReaction reaction : REACTIONS) {
             COUNTS.merge(reaction.getReactionType(), 1, Integer::sum);
-            if (visitorId != null && visitorId.equals(reaction.getVisitorId())) selectedType = reaction.getReactionType();
+            final String HASH = visitorId == null ? null : visitorHash(postId, visitorId);
+            if (HASH != null && HASH.equals(reaction.getVisitorId())) selectedType = reaction.getReactionType();
         }
 
         final String SELECTED_TYPE = selectedType;

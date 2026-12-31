@@ -1,9 +1,5 @@
 package niwer.photon.web.endpoints.blog;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.concurrent.TimeUnit;
 
 import io.javalin.http.Context;
@@ -43,13 +39,10 @@ public class PostEndpoint implements IEndpoint {
         /* Attach the reactions to the post */
         POST.setReactions(BlogPostReactionsTable.getReactionsForPost(POST.getId(), EndpointUtils.getVisitorId(handler, BlogPostReactionEndpoint.VISITOR_COOKIE)));
 
-        /* Count at most one view per browser and UTC day */
-        final Instant NOW = Instant.now();
-        final LocalDate TODAY_UTC = NOW.atZone(ZoneOffset.UTC).toLocalDate();
-        final Instant NEXT_UTC_DAY = TODAY_UTC.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
-        final int COOKIE_MAX_AGE = Math.toIntExact(Math.max(1, Duration.between(NOW, NEXT_UTC_DAY).toSeconds()));
-        final String VISITOR_ID = EndpointUtils.getOrCreateVisitorId(handler, BlogPostViewsTable.VISITOR_COOKIE, COOKIE_MAX_AGE);
-        POST.setViewCount(BlogPostViewsTable.recordView(POST.getId(), VISITOR_ID));
+        /* Count at most one view per browser and UTC day (This requires the server to be only joinable through a Cloudflare tunnel) */
+        String clientIp = handler.header("CF-Connecting-IP");
+        if (clientIp == null) clientIp = handler.ip();
+        POST.setViewCount(BlogPostViewsTable.recordView(POST.getId(), clientIp));
         
         /* Send the post to the client */
         handler.status(HttpStatus.OK).json(POST.payload());

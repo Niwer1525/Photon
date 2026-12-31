@@ -12,7 +12,6 @@ import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.concurrent.TimeUnit;
 
 import niwer.lumen.Console;
 import niwer.lumen.LumenEngine;
@@ -146,8 +145,7 @@ public class PhotonEngine {
     }
 
     public static void main(final String[] args) {
-        /* Add logs cleaner (We'll clean up logs after 30 days) */
-        LumenEngine.registerLogsCleanerFor(LOGGER, TimeUnit.DAYS, 30);
+        LumenEngine.registerLogsCleanerFor(LOGGER).keepDays(30); // Executed every hour, will delete logs older than 30 days.
 
         /* Load features */
         Directories.load();

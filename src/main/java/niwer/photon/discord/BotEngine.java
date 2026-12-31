@@ -170,17 +170,17 @@ public class BotEngine extends ListenerAdapter {
     public static void log(Console data) {
         if(!hasConsoleChannel() && !isOfficialGuild(guild)) return;
 
-        final EmbedBuilder LOGS_EMBED = new EmbedBuilder();
-        LOGS_EMBED.setColor(data.type().color().color());
-        LOGS_EMBED.setTitle((data.isError() ? "[Error] " : "") + data.type().name() + (Directories.config().isDevEnvironment() ? " [DEV]" : ""));
-        LOGS_EMBED.setDescription(String.format("%s", data.message()));
-        LOGS_EMBED.setTimestamp(OffsetDateTime.now());
-        getConsoleChannel().sendMessageEmbeds(LOGS_EMBED.build()).queue();
+        // final EmbedBuilder LOGS_EMBED = new EmbedBuilder();
+        // LOGS_EMBED.setColor(data.type().color().color());
+        // LOGS_EMBED.setTitle((data.isError() ? "[Error] " : "") + data.type().name() + (Directories.config().isDevEnvironment() ? " [DEV]" : ""));
+        // LOGS_EMBED.setDescription(String.format("%s", data.message()));
+        // LOGS_EMBED.setTimestamp(OffsetDateTime.now());
+        // getConsoleChannel().sendMessageEmbeds(LOGS_EMBED.build()).queue();
 
-        if (data.file() != null) {
-            final FileUpload FILE_TO_UPLOAD = FileUpload.fromData(data.file(), "logs.txt");
-            getConsoleChannel().sendFiles(FILE_TO_UPLOAD).queue();
-        }
+        // if (data.file() != null) {
+        //     final FileUpload FILE_TO_UPLOAD = FileUpload.fromData(data.file(), "logs.txt");
+        //     getConsoleChannel().sendFiles(FILE_TO_UPLOAD).queue();
+        // }
     }
 
     public static boolean isOfficialGuild(Guild guildToCheck) {

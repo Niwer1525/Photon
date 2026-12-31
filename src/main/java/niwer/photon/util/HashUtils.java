@@ -2,14 +2,20 @@ package niwer.photon.util;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.DigestInputStream;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HexFormat;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 import de.mkammerer.argon2.Argon2;
 import de.mkammerer.argon2.Argon2Factory;
@@ -77,19 +83,17 @@ public final class HashUtils {
      */
     public static boolean passwordMatches(String storedPassword, String rawPassword) {
         if (storedPassword == null || storedPassword.isBlank() || rawPassword == null || rawPassword.isBlank()) return false;
+        if (!isArgon2Hash(storedPassword)) return false; // Ensure the stored password is an Argon2 hash before verifying
 
-        if (isArgon2Hash(storedPassword)) {
-            final Argon2 argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id);
-            final char[] passwordChars = rawPassword.toCharArray();
-            try {
-                return argon2.verify(storedPassword, passwordChars);
-            } finally {
-                Arrays.fill(passwordChars, '\0');
-                argon2.wipeArray(passwordChars);
-            }
+        /* Verify the password against the stored hash */
+        final Argon2 argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id);
+        final char[] passwordChars = rawPassword.toCharArray();
+        try {
+            return argon2.verify(storedPassword, passwordChars);
+        } finally {
+            Arrays.fill(passwordChars, '\0');
+            argon2.wipeArray(passwordChars);
         }
-
-        return storedPassword.equals(rawPassword);
     }
 
     /**
@@ -151,6 +155,24 @@ public final class HashUtils {
             return hexString.toString();
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("SHA-256 algorithm not found", e);
+        }
+    }
+
+    /**
+     * Generate an HMAC (Hash-based Message Authentication Code) using the SHA-256 algorithm.
+     * 
+     * @param input the input string to hash
+     * @param key the secret key used for hashing
+     * @return the HMAC as a hexadecimal string
+     * @throws IllegalStateException if the HmacSHA256 algorithm is not available
+     */
+    public static String hmac(String input, byte[] key) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(key, "HmacSHA256"));
+            return HexFormat.of().formatHex(mac.doFinal(input.getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("HmacSHA256 unavailable", e);
         }
     }
 }

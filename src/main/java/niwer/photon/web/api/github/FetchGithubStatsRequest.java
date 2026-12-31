@@ -86,9 +86,7 @@ public class FetchGithubStatsRequest extends GithubApiRequest<FetchGithubStatsRe
     @Override
     public GithubStatsResponse request() {
         final String token = Directories.config().github_pat;
-        if (token == null || token.isBlank()) {
-            throw new IllegalStateException("GitHub PAT is not configured.");
-        }
+        if (token == null || token.isBlank()) throw new IllegalStateException("GitHub PAT is not configured.");
 
         try {
             // Initial request: gets profile info and the first 100 repositories
@@ -110,8 +108,7 @@ public class FetchGithubStatsRequest extends GithubApiRequest<FetchGithubStatsRe
                 totalStars
             );
         } catch (Exception e) {
-            Console.log("Failed to fetch GitHub statistics: %s", e.getMessage())
-                .error().type(PhotonLogTypes.WEB_SERVER).container(PhotonEngine.LOGGER).send();
+            Console.log("Failed to fetch GitHub statistics: %s", e.getMessage()).error().type(PhotonLogTypes.WEB_SERVER).container(PhotonEngine.LOGGER).send();
             return null;
         }
     }
@@ -121,8 +118,7 @@ public class FetchGithubStatsRequest extends GithubApiRequest<FetchGithubStatsRe
      * eliminating N sequential network round-trips.
      */
     private Map<Integer, GithubYearStats> fetchAllYearsAliased(int startYear, int currentYear) throws Exception {
-        final StringBuilder batchQuery = new StringBuilder(Math.max(256, 256 + (currentYear - startYear + 1) * 200))
-            .append("query {\n  viewer {\n");
+        final StringBuilder batchQuery = new StringBuilder(Math.max(256, 256 + (currentYear - startYear + 1) * 200)).append("query {\n  viewer {\n");
         for (int y = startYear; y <= currentYear; y++) {
             batchQuery.append("    y").append(y)
                 .append(": contributionsCollection(from: \"").append(y)
