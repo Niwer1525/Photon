@@ -15,7 +15,6 @@ import jakarta.mail.internet.InternetAddress;
 import niwer.lumen.Console;
 import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
-import niwer.photon.sql.MailTable;
 import niwer.photon.util.PhotonLogTypes;
 
 /**
@@ -123,10 +122,7 @@ public final class Mail {
 
         return mailer().sendMail(EMAIL.buildEmail()).whenComplete((ok, error) -> {
             if(error != null) Console.log("Failed to send email.", error).sendToProcessor().error().container(PhotonEngine.LOGGER).type(PhotonLogTypes.EMAIL).send();
-            if(ok != null) {
-                MailTable.saveMail(this.SUBJECT);
-                Console.log("Email sent successfully: %s", this.SUBJECT).sendToProcessor().type(PhotonLogTypes.EMAIL).container(PhotonEngine.LOGGER).send();
-            }
+            if(ok != null) Console.log("Email sent successfully: %s", this.SUBJECT).sendToProcessor().type(PhotonLogTypes.EMAIL).container(PhotonEngine.LOGGER).send();
         });
     }
 
