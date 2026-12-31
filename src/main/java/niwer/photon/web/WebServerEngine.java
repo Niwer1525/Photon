@@ -1,5 +1,7 @@
 package niwer.photon.web;
 
+import java.net.InetAddress;
+
 import org.eclipse.jetty.server.ForwardedRequestCustomizer;
 import org.slf4j.LoggerFactory;
 
@@ -90,8 +92,15 @@ public class WebServerEngine {
                     });
                 });
                 cfg.contextResolver.ip = ctx -> {
+                    final String REMOTE = ctx.req().getRemoteAddr();
                     final String CF_IP = ctx.header("CF-Connecting-IP"); // Cloudflare header for the original client IP
-                    return CF_IP != null ? CF_IP : ctx.req().getRemoteAddr(); // Fallback to the remote address if the header is not present
+
+                    boolean fromTunnel = false;
+                    try {
+                        fromTunnel = InetAddress.getByName(REMOTE).isLoopbackAddress(); // Check if the request is coming from a loopback address (e.g., Cloudflare tunnel)
+                    } catch (java.net.UnknownHostException ignored) {}
+
+                    return fromTunnel && CF_IP != null ? CF_IP : REMOTE; // Fallback to the remote address if the header is not present
                 };
 
                 /* Endpoints */
