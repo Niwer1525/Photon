@@ -97,8 +97,8 @@ public class DeleteAccountEndpoint implements IEndpoint {
                 .send(); // No need to wait for the future, just fire and forget
 
             /* Clear auth and admin cookies */
-            handler.res().addHeader("Set-Cookie", "photon_admin=; HttpOnly; Path=/; Max-Age=0; SameSite=Strict");
-            handler.res().addHeader("Set-Cookie", "photon_csrf=; Path=/; Max-Age=0; SameSite=Strict");
+            EndpointUtils.deleteCookie(handler, "photon_admin", true);
+            EndpointUtils.deleteCookie(handler, "photon_csrf", false);
     
             handler.status(HttpStatus.OK).result("Account scheduled for deletion. All sessions revoked.");
             Console.log("Account scheduled for deletion. UUID: %s", account.getUuid()).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();

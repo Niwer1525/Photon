@@ -89,30 +89,19 @@ public class AuthAccountEndpoint implements IEndpoint {
     }
 
     public static void setupAdminCookies(Context handler, Session session) {
-        try {
-            final String ADMIN_COOKIE = "photon_admin=" + session.token() + "; HttpOnly; Path=/; Max-Age=3600; SameSite=Strict";
-            handler.res().addHeader("Set-Cookie", ADMIN_COOKIE);
+        EndpointUtils.setCookie(handler, "photon_admin", session.token(), 3600, true);
 
-            final String csrf = SessionManager.getCsrfForToken(session.token());
-            if (csrf != null && !csrf.isBlank()) {
-                final String csrfCookie = "photon_csrf=" + csrf + "; Path=/; Max-Age=3600; SameSite=Strict";
-                handler.res().addHeader("Set-Cookie", csrfCookie);
-            }
-        } catch (Exception ignored) {}
+        final String csrf = SessionManager.getCsrfForToken(session.token());
+        if (csrf != null && !csrf.isBlank()) EndpointUtils.setCookie(handler, "photon_csrf", csrf, 3600, false);
     }
 
     private static Credentials readCredentials(Context handler) {
-        String email = EndpointUtils.firstNonBlank(handler.formParam("email"), handler.queryParam("email"));
-        String password = EndpointUtils.firstNonBlank(handler.formParam("password"), handler.queryParam("password"));
-        String token = EndpointUtils.firstNonBlank(
-            handler.formParam("checkoutSessionId"),
-            handler.formParam("token"),
-            handler.queryParam("checkoutSessionId"),
-            handler.queryParam("token")
-        );
+        final String EMAIL = handler.formParam("email");
+        final String PASSWORD = handler.formParam("password");
+        final String TOKEN = EndpointUtils.firstNonBlank(handler.formParam("checkoutSessionId"), handler.formParam("token"));
+        if (EMAIL != null && PASSWORD != null) return new Credentials(EMAIL, PASSWORD, TOKEN);
 
-        if (email != null && password != null) return new Credentials(email, password, token);
-
+        /* Otherwise, try to parse from JSON body */
         try {
             Credentials jsonCreds = GsonUtils.GSON.fromJson(handler.body(), Credentials.class);
             if (jsonCreds != null) return jsonCreds;

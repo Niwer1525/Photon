@@ -89,6 +89,10 @@ public class WebServerEngine {
                         it.exposeHeader("X-Photon-User-Token");
                     });
                 });
+                cfg.contextResolver.ip = ctx -> {
+                    final String CF_IP = ctx.header("CF-Connecting-IP"); // Cloudflare header for the original client IP
+                    return CF_IP != null ? CF_IP : ctx.req().getRemoteAddr(); // Fallback to the remote address if the header is not present
+                };
 
                 /* Endpoints */
                 IEndpoint.register(cfg, HomeEndpoint.class);

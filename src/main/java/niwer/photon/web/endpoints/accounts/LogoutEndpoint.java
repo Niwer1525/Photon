@@ -7,6 +7,7 @@ import io.javalin.http.HttpStatus;
 import niwer.photon.util.session.SessionManager;
 import niwer.photon.util.session.SessionScope;
 import niwer.photon.web.HttpMethod;
+import niwer.photon.web.endpoints.EndpointUtils;
 import niwer.photon.web.endpoints.IEndpoint;
 
 public class LogoutEndpoint implements IEndpoint {
@@ -28,8 +29,8 @@ public class LogoutEndpoint implements IEndpoint {
                 SessionManager.logout(TOKEN, SCOPE);
             }
     
-            handler.res().addHeader("Set-Cookie", "photon_admin=; HttpOnly; Path=/; Max-Age=0; SameSite=Strict");
-            handler.res().addHeader("Set-Cookie", "photon_csrf=; Path=/; Max-Age=0; SameSite=Strict");
+            EndpointUtils.deleteCookie(handler, "photon_admin", true);
+            EndpointUtils.deleteCookie(handler, "photon_csrf", false);
             handler.status(HttpStatus.OK);
         } catch (Exception e) {
             IEndpoint.handleException(LogoutEndpoint.class, handler, e);

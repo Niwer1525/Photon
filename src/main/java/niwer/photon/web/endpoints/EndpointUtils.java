@@ -131,4 +131,33 @@ public class EndpointUtils {
         }
         return null;
     }
+
+    //TODO: We may use Javalin's built-in cookie handling methods instead of manually constructing the Set-Cookie header. This would simplify the code and reduce potential errors in cookie formatting.
+    /**
+     * Sets a cookie in the HTTP response with the specified parameters.
+     * 
+     * @param handler The Javalin Context object representing the incoming request and response
+     * @param name The name of the cookie to set
+     * @param value The value of the cookie to set
+     * @param maxAgeSeconds The maximum age of the cookie in seconds
+     * @param httpOnly Whether the cookie should be marked as HttpOnly (true) or not (false)
+     */
+    public static void setCookie(Context handler, String name, String value, long maxAgeSeconds, boolean httpOnly) {
+        final String COOKIE = name + "=" + value
+            + "; Path=/; Max-Age=" + maxAgeSeconds
+            + "; Secure; SameSite=Strict"
+            + (httpOnly ? "; HttpOnly" : "");
+        handler.res().addHeader("Set-Cookie", COOKIE);
+    }
+
+    /**
+     * Deletes a cookie by setting its value to an empty string and its max age to 0, effectively instructing the browser to remove it.
+     * 
+     * @param handler The Javalin Context object representing the incoming request and response
+     * @param name The name of the cookie to delete
+     * @param httpOnly Whether the cookie should be marked as HttpOnly (true) or not (false) when deleting it
+     */
+    public static void deleteCookie(Context handler, String name, boolean httpOnly) {
+        setCookie(handler, name, "", 0, httpOnly);
+    }
 }
