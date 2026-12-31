@@ -51,10 +51,11 @@ public class ContactEndpoint implements IEndpoint {
             }
             
             /* Prepare the mail */
-            final Mail MAIL = Mail.create("New message from " + senderName + " via contact form")
+            final Mail MAIL = Mail.create("Contact Form Submission | " + senderName + " - " + VISITOR_EMAIL)
                 .to(Directories.config().support_email)
                 .replyTo(senderName, VISITOR_EMAIL)
-                .text(senderName + " <" + VISITOR_EMAIL + ">\nMessage:\n\n" + MESSAGE);
+                .cc(VISITOR_EMAIL) // CC the visitor to confirm receipt of their message
+                .text(MESSAGE);
 
             /* Attach files to the mail */
             final var ATTACHMENTS = handler.uploadedFiles("attachment");

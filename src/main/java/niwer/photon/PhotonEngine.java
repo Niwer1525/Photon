@@ -22,7 +22,6 @@ import niwer.photon.sql.CrashReportTable;
 import niwer.photon.sql.DiscordLogTable;
 import niwer.photon.sql.HWIDTable;
 import niwer.photon.sql.LicenseTable;
-import niwer.photon.sql.MailTable;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.RecoveryCodesTable;
 import niwer.photon.sql.ServerTable;
@@ -162,7 +161,6 @@ public class PhotonEngine {
                 /* Admin */
                 .registerTable(HWIDTable.class)
                 .registerTable(DiscordLogTable.class)
-                .registerTable(MailTable.class)
 
                 /* Blog Posts */
                 .registerTable(BlogTopicsTable.class)
