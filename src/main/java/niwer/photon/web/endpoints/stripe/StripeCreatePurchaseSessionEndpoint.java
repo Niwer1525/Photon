@@ -9,10 +9,13 @@ import com.stripe.param.checkout.SessionCreateParams;
 
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import niwer.lumen.Console;
 import niwer.photon.Directories;
+import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectProduct;
 import niwer.photon.objects.store.ObjectConsent;
 import niwer.photon.sql.store.PurchaseConsentTable;
+import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.PolicyVersions;
 import niwer.photon.util.stripe.StripeHelper;
 import niwer.photon.web.HttpMethod;
@@ -83,8 +86,8 @@ public class StripeCreatePurchaseSessionEndpoint implements IEndpoint {
             /* Record the purchase consent */
             PurchaseConsentTable.record(new ObjectConsent(CONSENT_ID, SESSION.getId(), PRICE_ID, TERMS_DOC, "1", IMMEDIATE));
 
-            // handler.status(HttpStatus.OK).redirect(SESSION.getUrl()); // Redirect the user to the Stripe Checkout page
             handler.status(HttpStatus.OK).json(Map.of("url", SESSION.getUrl()));
+            Console.log("Created Stripe purchase session for price_id %s (Product: %s)", PRICE_ID, PRODUCT.name()).type(PhotonLogTypes.STRIPE).container(PhotonEngine.LOGGER).send();
         } catch (Exception e) {
             IEndpoint.handleException(StripeCreatePurchaseSessionEndpoint.class, handler, e);
         }
