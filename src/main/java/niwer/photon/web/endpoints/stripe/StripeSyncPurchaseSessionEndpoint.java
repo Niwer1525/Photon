@@ -23,7 +23,7 @@ import niwer.photon.web.endpoints.IEndpoint;
  */
 public class StripeSyncPurchaseSessionEndpoint implements IEndpoint {
 
-    @Override public String path() { return "/stripe/purchase_session"; } //TODO set to : sync_purchase_session
+    @Override public String path() { return "/stripe/sync_purchase_session"; }
 
     @Override public HttpMethod method() { return HttpMethod.POST; }
 
