@@ -3,7 +3,6 @@ package niwer.photon.web.endpoints.stripe;
 import java.util.concurrent.TimeUnit;
 
 import com.stripe.Stripe;
-import com.stripe.model.Price;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionRetrieveParams;
 
@@ -12,7 +11,7 @@ import io.javalin.http.HttpStatus;
 import niwer.photon.Directories;
 import niwer.photon.objects.ObjectPurchase;
 import niwer.photon.sql.store.PurchaseTable;
-import niwer.photon.util.stripe.StripeHelper;
+import niwer.photon.util.stripe.StripePurchaseStatus;
 import niwer.photon.web.HttpMethod;
 import niwer.photon.web.endpoints.EndpointUtils;
 import niwer.photon.web.endpoints.IEndpoint;
@@ -55,23 +54,15 @@ public class StripeSyncPurchaseSessionEndpoint implements IEndpoint {
                 /* Retrieve the session details from Stripe */
                 final SessionRetrieveParams PARAMS = SessionRetrieveParams.builder().addExpand("line_items").addExpand("customer").build();
                 final Session SESSION = Session.retrieve(SESSION_ID.trim(), PARAMS, null);
-                
-                /* Extract the price and product information */
-                final Price PRICE = (SESSION.getLineItems() != null && !SESSION.getLineItems().getData().isEmpty()) ? SESSION.getLineItems().getData().get(0).getPrice() : null;
-                final String PRODUCT_ID = StripeHelper.resolveProductId(PRICE);
-                
-                /* Extract the customer information */
-                final String EMAIL = StripeHelper.resolveEmail(SESSION.getCustomerObject(), SESSION.getCustomerDetails());
-                final String NAME = StripeHelper.resolveName(SESSION.getCustomerObject(), SESSION.getCustomerDetails());
-                final String TOKEN = SESSION.getClientReferenceId() != null && !SESSION.getClientReferenceId().isBlank() ? SESSION.getClientReferenceId() : SESSION.getId();
-    
+                                
                 /* Create or retrieve a pending purchase */
-                final ObjectPurchase PURCHASE = PurchaseTable.createOrRetrievePendingPurchase(TOKEN, SESSION.getId(), EMAIL, NAME, PRODUCT_ID);
-                if (PURCHASE == null) {
-                    handler.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Failed to seed purchase session");
+                if (!"paid".equalsIgnoreCase(SESSION.getPaymentStatus()) && !"no_payment_required".equalsIgnoreCase(SESSION.getPaymentStatus())) {
+                    handler.status(HttpStatus.PAYMENT_REQUIRED).result("Checkout session not paid");
                     return;
                 }
-                handler.status(HttpStatus.OK).json(PURCHASE.payload());
+                ObjectPurchase purchase = PurchaseTable.getByCheckoutSessionId(SESSION.getId());
+                if (purchase == null || purchase.status() == StripePurchaseStatus.PENDING) purchase = PurchaseTable.upsertCompletedPurchase(SESSION);
+                handler.status(HttpStatus.OK).json(purchase.payload());
             } catch (Exception e) {
                 handler.status(HttpStatus.BAD_GATEWAY).result("Failed to resolve checkout session: " + e.getMessage());
             }

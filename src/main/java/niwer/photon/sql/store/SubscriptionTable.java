@@ -109,9 +109,13 @@ public class SubscriptionTable extends Table {
 
         // Preserve existing linked account UUID if present
         final ObjectSubscription EXISTING = getBySubscriptionId(sub.getId());
-        final String ACCOUNT_UUID = EXISTING != null ? EXISTING.accountUuid() : null;
+        String accountUuid = EXISTING != null ? EXISTING.accountUuid() : null;
+        if (accountUuid == null || accountUuid.isBlank()) {
+            final var PURCHASE = PurchaseTable.getByCustomerId(sub.getCustomer());
+            if (PURCHASE != null) accountUuid = PURCHASE.linkedAccountUuid();
+        }
 
-        return upsertSubscription(EMAIL, NAME, sub.getCustomer(), sub.getId(), STATUS, expiresAt, ACCOUNT_UUID, StripeHelper.resolveProductId(PRICE));
+        return upsertSubscription(EMAIL, NAME, sub.getCustomer(), sub.getId(), STATUS, expiresAt, accountUuid, StripeHelper.resolveProductId(PRICE));
     }
 
     /**

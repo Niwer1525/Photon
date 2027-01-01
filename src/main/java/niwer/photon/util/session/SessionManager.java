@@ -6,10 +6,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import niwer.lumen.Console;
+import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.util.HashUtils;
+import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.TotpManager;
+import niwer.photon.util.stripe.EntitlementManager;
 
 public final class SessionManager {
 
@@ -63,6 +67,11 @@ public final class SessionManager {
         /* If the code is valid, then create the session */
         if(TotpManager.verifyCodeWithRecovery(ACCOUNT.getTotpSecret(), code, ACCOUNT.getUuid())) {
             PENDING_2FA.remove(ticket);
+
+            /* Link the purchase to the account, if in can't be logged, then log a message. */
+            final String TOKEN = PENDING_CHALLENGE.checkoutToken();
+            if (TOKEN != null && !TOKEN.isBlank() && !EntitlementManager.redeemPurchase(TOKEN, ACCOUNT)) Console.log("Purchase not linked for account " + ACCOUNT.getUuid()).type(PhotonLogTypes.STRIPE).error().container(PhotonEngine.LOGGER).send();
+
             return createSession(ACCOUNT, PENDING_CHALLENGE.scope());
         }
         return null;

@@ -29,7 +29,7 @@ public final class EntitlementManager {
         final boolean HAS_SUB_ACCESS = SubscriptionTable.getByAccountUuid(accountUuid).stream().anyMatch(sub -> productId.equals(sub.productId()) && sub.isActive());
         if (HAS_SUB_ACCESS) return true;
 
-        return PurchaseTable.getByAccountUuid(accountUuid).stream().anyMatch(p -> productId.equals(p.productId()) && p.status() == StripePurchaseStatus.ACTIVE);
+        return PurchaseTable.getByAccountUuid(accountUuid).stream().filter(p -> Directories.config().isOneTimeProduct(p)).anyMatch(p -> productId.equals(p.productId()) && p.status() == StripePurchaseStatus.ACTIVE);
     }
 
     /**
@@ -44,7 +44,7 @@ public final class EntitlementManager {
         final boolean HAS_SUB_ACCESS = SubscriptionTable.getByAccountUuid(accountUuid).stream().anyMatch(ObjectSubscription::isActive);
         if (HAS_SUB_ACCESS) return true;
 
-        return PurchaseTable.getByAccountUuid(accountUuid).stream().anyMatch(p -> p.status() == StripePurchaseStatus.ACTIVE);
+        return PurchaseTable.getByAccountUuid(accountUuid).stream().filter(p -> Directories.config().isOneTimeProduct(p)).anyMatch(p -> p.status() == StripePurchaseStatus.ACTIVE);
     }
 
     /**
@@ -81,7 +81,7 @@ public final class EntitlementManager {
         if (purchaseToken == null || purchaseToken.isBlank() || account == null) return false;
 
         final ObjectPurchase PURCHASE = PurchaseTable.getByPurchaseReference(purchaseToken);
-        if (PURCHASE == null) return false;
+        if (PURCHASE == null || PURCHASE.status() != StripePurchaseStatus.ACTIVE) return false;
         if (PURCHASE.linkedAccountUuid() != null && !PURCHASE.linkedAccountUuid().isBlank() && !PURCHASE.linkedAccountUuid().equals(account.getUuid())) return false;
 
         /* Link the purchase record first */

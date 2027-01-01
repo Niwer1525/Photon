@@ -5,10 +5,13 @@ import java.util.concurrent.TimeUnit;
 
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import niwer.lumen.Console;
+import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.util.GsonUtils;
 import niwer.photon.util.HashUtils;
+import niwer.photon.util.PhotonLogTypes;
 import niwer.photon.util.session.Session;
 import niwer.photon.util.session.SessionManager;
 import niwer.photon.util.session.SessionScope;
@@ -68,10 +71,7 @@ public class AuthAccountEndpoint implements IEndpoint {
 
         /* Normal login (only reached if 2FA is not enabled) */
         if (CREDENTIALS.token != null && !CREDENTIALS.token.isBlank()) {
-            if (!EntitlementManager.redeemPurchase(CREDENTIALS.token, ACCOUNT)) {
-                handler.status(HttpStatus.FORBIDDEN).result("Invalid or expired purchase token");
-                return;
-            }
+            if (!EntitlementManager.redeemPurchase(CREDENTIALS.token, ACCOUNT)) Console.log("Purchase not linked for account " + ACCOUNT.getUuid()).type(PhotonLogTypes.STRIPE).error().container(PhotonEngine.LOGGER).send();
         }
 
         final Session AUTH = SessionManager.createSession(ACCOUNT, IS_ADMIN ? SessionScope.ADMIN : SessionScope.USER);

@@ -78,7 +78,8 @@ public class StripeCreatePurchaseSessionEndpoint implements IEndpoint {
                     .setEnabled(true)
                     .build())
                 .putMetadata("consent_id", CONSENT_ID) // Link the session to the consent record
-                .setSuccessUrl("https://niwer.dev/panel?token={CHECKOUT_SESSION_ID}")
+                // .setSuccessUrl("https://niwer.dev/panel?token={CHECKOUT_SESSION_ID}")
+                .setSuccessUrl("http://localhost:3000/panel?token={CHECKOUT_SESSION_ID}")
                 .build();
 
             final Session SESSION = StripeHelper.stripeClient().v1().checkout().sessions().create(SESSIONS_PARAMS);

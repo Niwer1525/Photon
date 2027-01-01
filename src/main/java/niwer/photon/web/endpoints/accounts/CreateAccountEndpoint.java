@@ -90,10 +90,8 @@ public class CreateAccountEndpoint implements IEndpoint {
     
             /* Check the validity of the purchase token if a token is provided */
             final boolean HAS_PURCHASE_REFERENCE = CHECKOUT_SESSION_ID != null && !CHECKOUT_SESSION_ID.isBlank();
-            if (HAS_PURCHASE_REFERENCE && !PurchaseTable.canRedeem(CHECKOUT_SESSION_ID)) {
-                handler.status(HttpStatus.FORBIDDEN).result("Invalid or expired purchase token");
-                return;
-            }
+            if (HAS_PURCHASE_REFERENCE && !PurchaseTable.canRedeem(CHECKOUT_SESSION_ID))
+                Console.log("Unable to link purchase token %s to new account %s (%s): Token is invalid or expired", CHECKOUT_SESSION_ID, USERNAME).sendToProcessor().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
     
             final ObjectUserAccount ACCOUNT = PlayerAccountTable.createAccount(USERNAME, EMAIL, PASSWORD, LANGUAGE);
             if(ACCOUNT == null) {

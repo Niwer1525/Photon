@@ -40,7 +40,11 @@ public class StripeWebhookEndpoint implements IEndpoint {
         try {
             final String WEBHOOK_SECRET = Directories.config().stripe_webhook_signature;
             final String SIG_HEADER = ctx.header("Stripe-Signature");
-            EVENT = (WEBHOOK_SECRET != null && !WEBHOOK_SECRET.isBlank()) ? Webhook.constructEvent(ctx.body(), SIG_HEADER, WEBHOOK_SECRET) : Event.GSON.fromJson(ctx.body(), Event.class);
+            if (WEBHOOK_SECRET == null || WEBHOOK_SECRET.isBlank()) {
+                ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Webhook secret not configured");
+                return;
+            }
+            EVENT = Webhook.constructEvent(ctx.body(), SIG_HEADER, WEBHOOK_SECRET);
         } catch (SignatureVerificationException e) {
             Console.log("Invalid signature: " + e.getMessage()).type(PhotonLogTypes.STRIPE).error().container(PhotonEngine.LOGGER).send();
             ctx.status(HttpStatus.BAD_REQUEST).result("Invalid signature");
@@ -52,7 +56,7 @@ public class StripeWebhookEndpoint implements IEndpoint {
 
         final StripeObject STRIPE_OBJECT = EVENT.getDataObjectDeserializer().getObject().orElse(null);
         if (STRIPE_OBJECT == null) {
-            ctx.status(HttpStatus.OK).result("Ignored: schema mismatch");
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Ignored: schema mismatch");
             return;
         }
 

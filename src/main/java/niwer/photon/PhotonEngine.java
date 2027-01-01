@@ -179,14 +179,10 @@ public class PhotonEngine {
                 Directories.BACKUPS_DIR.mkdirs(); // Ensure that the backups directory exists
 
             /* Create a backup manager with a scheduler */
-            backupManager = DatabaseBackupManager.createWithScheduler(DATA_BASE, Directories.BACKUPS_DIR,
-                    Directories.config().dbBackupFilePrefix(),
-                    (int) Directories.config().database_backup_retention_days,
-                    Directories.config().database_backup_interval_minutes);
+            backupManager = DatabaseBackupManager.createWithScheduler(DATA_BASE, Directories.BACKUPS_DIR, Directories.config().dbBackupFilePrefix(), (int) Directories.config().database_backup_retention_days, Directories.config().database_backup_interval_minutes);
 
             /* Create a backup on startup if enabled */
-            if (Directories.config().database_backup_on_startup)
-                backupManager.createBackup("startup-backup");
+            if (Directories.config().database_backup_on_startup) backupManager.createBackup("startup-backup");
         }
 
         /* Run the account retention purger */
@@ -211,8 +207,7 @@ public class PhotonEngine {
         WebServerEngine.load();
 
         /* Log that the network server is running */
-        Console.log("Network Server is now running and waiting for connections...").type(PhotonLogTypes.NETWORK)
-                .sendToProcessor().container(PhotonEngine.LOGGER).send();
+        Console.log("Network Server is now running and waiting for connections...").type(PhotonLogTypes.NETWORK).sendToProcessor().container(PhotonEngine.LOGGER).send();
     }
 
     public static DatabaseBackupManager backupManager() {
