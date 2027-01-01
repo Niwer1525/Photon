@@ -150,14 +150,6 @@ The routes below are the ones typically called by the game client, launcher, Str
 		- Required query parameters: `product`.
 
 - **Software (Games / Applications / Launchers)**
-	- `GET /game/config` — Public runtime config used by the client.
-	- `POST /game/add-crash-report` — Upload a crash report.
-		- Required fields: `fileMessage`, `userUUID`, `timestamp`.
-		- Optional field: `side`.
-	- `POST /game/add-anticheat-report` — Upload an anti-cheat report.
-		- Required fields: `fileMessage`, `userUUID`, `operatingSystem`, `timestamp`.
-	- `POST /game/add-hwid` — Register a hardware ID.
-		- Required fields: `hwid`, `userUUID`, `operatingSystem`.
 	- `POST /licenses/validate` — Validate a license key on the client.
 		- Required fields: `license_key`, `product_id`, `hardware_id`.
 

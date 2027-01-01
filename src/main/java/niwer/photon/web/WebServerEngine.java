@@ -3,7 +3,6 @@ package niwer.photon.web;
 import java.net.InetAddress;
 
 import org.eclipse.jetty.server.ForwardedRequestCustomizer;
-import org.slf4j.LoggerFactory;
 
 import io.javalin.Javalin;
 import io.javalin.plugin.bundled.RateLimitPlugin;
@@ -17,7 +16,6 @@ import niwer.photon.web.endpoints.IEndpoint;
 import niwer.photon.web.endpoints.LicenseValidateEndpoint;
 import niwer.photon.web.endpoints.LogoEndpoint;
 import niwer.photon.web.endpoints.StatisticsEndpoint;
-import niwer.photon.web.endpoints.StripePricesEndpoint;
 import niwer.photon.web.endpoints.accounts.AccountEntitlementsEndpoint;
 import niwer.photon.web.endpoints.accounts.AuthAccountEndpoint;
 import niwer.photon.web.endpoints.accounts.CreateAccountEndpoint;
@@ -51,14 +49,12 @@ import niwer.photon.web.endpoints.blog.BlogTopicsEndpoint;
 import niwer.photon.web.endpoints.blog.PostEndpoint;
 import niwer.photon.web.endpoints.blog.PostsEndpoint;
 import niwer.photon.web.endpoints.blog.PostsRssEndpoint;
-import niwer.photon.web.endpoints.game.AddAntiCheatReportEndpoint;
-import niwer.photon.web.endpoints.game.AddCrashReportEndpoint;
-import niwer.photon.web.endpoints.game.AddHWIDEndpoint;
-import niwer.photon.web.endpoints.game.InfoEndpoint;
 import niwer.photon.web.endpoints.servers.AddServerEndpoint;
 import niwer.photon.web.endpoints.servers.ServerListEndpoint;
 import niwer.photon.web.endpoints.servers.StatusServersEndpoint;
-import niwer.photon.web.endpoints.stripe.StripePurchaseSessionEndpoint;
+import niwer.photon.web.endpoints.stripe.StripeCreatePurchaseSessionEndpoint;
+import niwer.photon.web.endpoints.stripe.StripePricesEndpoint;
+import niwer.photon.web.endpoints.stripe.StripeSyncPurchaseSessionEndpoint;
 import niwer.photon.web.endpoints.stripe.StripeWebhookEndpoint;
 import niwer.photon.web.endpoints.updates.DownloadEndpoint;
 import niwer.photon.web.endpoints.updates.GetAssetsEndpoint;
@@ -77,12 +73,10 @@ public class WebServerEngine {
             /* Create the web server */
             final var WEB_SERVER = Javalin.create(cfg -> {
                 cfg.startup.showJavalinBanner = false;
-                System.out.println("SLF4J Provider: " + LoggerFactory.getILoggerFactory().getClass().getName());
 
                 /* Register plugins */
                 cfg.registerPlugin(new RateLimitPlugin(plugin_cfg -> {
-                    plugin_cfg.setKeyFunction(ctx -> ctx.ip() + "-" + ctx.path()); // Use IP and path as the key for
-                                                                                   // rate limiting
+                    plugin_cfg.setKeyFunction(ctx -> ctx.ip() + "-" + ctx.path()); // Use IP and path as the key for rate limiting
                 }));
                 cfg.bundledPlugins.enableCors(cors -> {
                     cors.addRule(it -> {
@@ -107,10 +101,6 @@ public class WebServerEngine {
                 IEndpoint.register(cfg, HomeEndpoint.class);
                 IEndpoint.register(cfg, LogoEndpoint.class);
                 IEndpoint.register(cfg, StatusServersEndpoint.class);
-                IEndpoint.register(cfg, InfoEndpoint.class);
-                IEndpoint.register(cfg, AddCrashReportEndpoint.class);
-                IEndpoint.register(cfg, AddAntiCheatReportEndpoint.class);
-                IEndpoint.register(cfg, AddHWIDEndpoint.class);
                 IEndpoint.register(cfg, LicenseValidateEndpoint.class);
                 IEndpoint.register(cfg, DownloadEndpoint.class);
                 IEndpoint.register(cfg, GetAssetsEndpoint.class);
@@ -145,7 +135,8 @@ public class WebServerEngine {
                 {
                     /* Stripe */
                     IEndpoint.register(cfg, StripePricesEndpoint.class);
-                    IEndpoint.register(cfg, StripePurchaseSessionEndpoint.class);
+                    IEndpoint.register(cfg, StripeSyncPurchaseSessionEndpoint.class);
+                    IEndpoint.register(cfg, StripeCreatePurchaseSessionEndpoint.class);
                     IEndpoint.register(cfg, StripeWebhookEndpoint.class);
                 }
                 {

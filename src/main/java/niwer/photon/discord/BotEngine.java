@@ -1,38 +1,27 @@
 package niwer.photon.discord;
 
-import java.time.Duration;
-import java.time.OffsetDateTime;
-
 import javax.annotation.Nonnull;
 import javax.security.auth.login.LoginException;
 
-import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
-import net.dv8tion.jda.api.audit.AuditLogEntry;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.channel.middleman.GuildChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.StandardGuildMessageChannel;
-import net.dv8tion.jda.api.events.guild.GuildBanEvent;
 import net.dv8tion.jda.api.events.guild.GuildReadyEvent;
-import net.dv8tion.jda.api.events.guild.GuildUnbanEvent;
-import net.dv8tion.jda.api.events.guild.member.update.GuildMemberUpdateTimeOutEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.events.message.MessageUpdateEvent;
 import net.dv8tion.jda.api.events.session.ReadyEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.requests.GatewayIntent;
-import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 import niwer.lumen.Console;
 import niwer.photon.Directories;
 import niwer.photon.PhotonEngine;
 import niwer.photon.discord.commands.CommandsManager;
-import niwer.photon.sql.DiscordLogTable;
-import niwer.photon.sql.DiscordLogTable.ModerationType;
 import niwer.photon.util.PhotonLogTypes;
 
 /**
@@ -108,58 +97,6 @@ public class BotEngine extends ListenerAdapter {
             guild.getTextChannelById(Directories.config().network_console_channel_id).sendMessage("Network restarted").queue();
             isRestarting = false;
         }
-    }
-
-    /**
-     * Log a moderation action (ban, unban, kick, timeout) in the database without duration (for bans, unbans and kicks)
-     * @param guild The guild where the action took place
-     * @param targetId The ID of the user targeted by the action
-     * @param type The type of the moderation action
-     */
-    private static void logModerationAction(@Nonnull Guild guild, String targetId, ModerationType type) {
-        logModerationAction(guild, targetId, type, 0L);
-    }
-
-    /**
-     * Log a moderation action (ban, unban, kick, timeout) in the database
-     * @param guild The guild where the action took place
-     * @param targetId The ID of the user targeted by the action
-     * @param type The type of the moderation action
-     * @param durationSeconds The duration of the action in seconds (for timeouts, 0 for other actions)
-     */
-    private static void logModerationAction(@Nonnull Guild guild, String targetId, ModerationType type, long durationSeconds) {
-        guild.retrieveAuditLogs().type(type.toDiscordActionType()).limit(1).queue(entries -> {
-            if(entries.isEmpty()) return; // No entry, No log
-
-            final AuditLogEntry AUDIT = entries.stream().filter(entry -> entry.getTargetId().equals(targetId)).findFirst().orElse(null);
-            if (AUDIT == null) return; // No relevant entry, No log
-            
-            final String MODERATOR_ID = AUDIT.getUser() != null ? AUDIT.getUser().getId() : null;
-            final String REASON = AUDIT.getReason();
-            DiscordLogTable.save(guild.getId(), targetId, type, REASON, MODERATOR_ID, durationSeconds);
-        });
-    }
-
-    @Override
-    public void onGuildBan(@Nonnull GuildBanEvent event) {
-        final String TARGET_USER_ID = event.getUser().getId();
-        logModerationAction(event.getGuild(), TARGET_USER_ID, ModerationType.BAN);
-    }
-
-    @Override
-    public void onGuildUnban(@Nonnull GuildUnbanEvent event) {
-        final String TARGET_USER_ID = event.getUser().getId();
-        logModerationAction(event.getGuild(), TARGET_USER_ID, ModerationType.UNBAN); // No reasons
-    }
-
-    @Override
-    public void onGuildMemberUpdateTimeOut(@Nonnull GuildMemberUpdateTimeOutEvent event) {
-        final OffsetDateTime TIMEOUT_END = event.getNewTimeOutEnd();
-        if (TIMEOUT_END == null) return; // If the timeout end is null, it means the user has been removed from timeout, we log it as an untimeout with duration 0
-
-        final long DURATION_SECONDS = Duration.between(OffsetDateTime.now(), TIMEOUT_END).getSeconds();
-        final String TARGET_USER_ID = event.getUser().getId();
-        logModerationAction(event.getGuild(), TARGET_USER_ID, ModerationType.TIMEOUT, DURATION_SECONDS);
     }
     
     /**

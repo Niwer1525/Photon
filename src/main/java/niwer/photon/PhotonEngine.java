@@ -17,10 +17,6 @@ import niwer.lumen.Console;
 import niwer.lumen.LumenEngine;
 import niwer.lumen.container.Container;
 import niwer.photon.discord.BotEngine;
-import niwer.photon.sql.AnticheatTable;
-import niwer.photon.sql.CrashReportTable;
-import niwer.photon.sql.DiscordLogTable;
-import niwer.photon.sql.HWIDTable;
 import niwer.photon.sql.LicenseTable;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.RecoveryCodesTable;
@@ -31,6 +27,7 @@ import niwer.photon.sql.blog.BlogPostTopicsTable;
 import niwer.photon.sql.blog.BlogPostViewsTable;
 import niwer.photon.sql.blog.BlogPostsTable;
 import niwer.photon.sql.blog.BlogTopicsTable;
+import niwer.photon.sql.store.PurchaseConsentTable;
 import niwer.photon.sql.store.PurchaseTable;
 import niwer.photon.sql.store.SubscriptionTable;
 import niwer.photon.util.AccountRetentionPurger;
@@ -154,14 +151,6 @@ public class PhotonEngine {
 
         /* Register tables to the Data Base */
         DATA_BASE
-                /* Security */
-                .registerTable(AnticheatTable.class)
-                .registerTable(CrashReportTable.class)
-
-                /* Admin */
-                .registerTable(HWIDTable.class)
-                .registerTable(DiscordLogTable.class)
-
                 /* Blog Posts */
                 .registerTable(BlogTopicsTable.class)
                 .registerTable(BlogPostSourcesTable.class)
@@ -178,6 +167,7 @@ public class PhotonEngine {
                 .registerTable(LicenseTable.class)
                 .registerTable(PurchaseTable.class)
                 .registerTable(SubscriptionTable.class)
+                .registerTable(PurchaseConsentTable.class)
 
                 /* Servers */
                 .registerTable(ServerTable.class);

@@ -2,14 +2,12 @@ package niwer.photon;
 
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Base64;
 
 import javax.imageio.ImageIO;
 
@@ -93,32 +91,6 @@ public class Directories
 			}
 			
 			return IMAGE;
-		} catch (IOException e) {
-			Console.log("Error loading game logo: " + e.getMessage()).error().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
-			e.printStackTrace();
-			return null;
-		}	
-	}
-
-	/**
-	 * Get the official logo as a Base64 string
-	 * 
-	 * @return The official logo as a Base64 string, or null if it cannot be loaded
-	 */
-	public static String getOfficialLogoBase64() {
-		try {
-			final BufferedImage IMAGE = getOfficialLogoImage();
-			if (IMAGE == null) {
-				Console.log("Failed to load game logo for Base64 conversion").error().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
-				return null;
-			}
-
-			/* Convert the image to a byte array */
-			final ByteArrayOutputStream BAOS = new ByteArrayOutputStream();
-			ImageIO.write(IMAGE, "png", BAOS);
-			BAOS.close();
-			
-			return Base64.getEncoder().encodeToString(BAOS.toByteArray()); // Encode the byte array to a Base64 string
 		} catch (IOException e) {
 			Console.log("Error loading game logo: " + e.getMessage()).error().type(PhotonLogTypes.NETWORK).container(PhotonEngine.LOGGER).send();
 			e.printStackTrace();

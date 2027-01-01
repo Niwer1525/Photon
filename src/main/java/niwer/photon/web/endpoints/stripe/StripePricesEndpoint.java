@@ -1,4 +1,4 @@
-package niwer.photon.web.endpoints;
+package niwer.photon.web.endpoints.stripe;
 
 import java.util.concurrent.TimeUnit;
 
@@ -10,6 +10,7 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.photon.Directories;
 import niwer.photon.web.HttpMethod;
+import niwer.photon.web.endpoints.IEndpoint;
 
 /**
  * This endpoint is used to fetch the list of active prices from Stripe.
@@ -26,6 +27,7 @@ public class StripePricesEndpoint implements IEndpoint {
         IEndpoint.setupRateLimit(handler, 15, TimeUnit.MINUTES);
 
         try {
+            /* Fetch the Stripe API key from the configuration */
             final String API_KEY = Directories.config().stripe_api_key;
             if (API_KEY == null || API_KEY.isBlank()) {
                 handler.status(HttpStatus.INTERNAL_SERVER_ERROR).result("stripe_api_key is not configured");
@@ -33,6 +35,7 @@ public class StripePricesEndpoint implements IEndpoint {
             }
             Stripe.apiKey = API_KEY;
 
+            /* Fetch the list of active prices from Stripe */
             final PriceListParams PARAMS = PriceListParams.builder()
                 .setActive(true)
                 .addExpand("data.product")

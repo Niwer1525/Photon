@@ -16,10 +16,6 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import niwer.photon.PhotonEngine;
 import niwer.photon.objects.ObjectUserAccount;
-import niwer.photon.sql.AnticheatTable;
-import niwer.photon.sql.CrashReportTable;
-import niwer.photon.sql.DiscordLogTable;
-import niwer.photon.sql.HWIDTable;
 import niwer.photon.sql.LicenseTable;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.store.PurchaseTable;
@@ -32,7 +28,6 @@ import niwer.photon.web.HttpMethod;
 import niwer.photon.web.endpoints.IEndpoint;
 import niwer.queryon.queries.Expressions;
 import niwer.queryon.queries.interaction.SelectionManager;
-import niwer.queryon.queries.interaction.SelectionManager.EnumOrder;
 
 public class ExportAccountDataEndpoint implements IEndpoint {
 
@@ -109,6 +104,7 @@ public class ExportAccountDataEndpoint implements IEndpoint {
                 Expressions.isEqualTo("LOWER(customer_email)", EMAIL.toLowerCase(Locale.ROOT))
             ))
             .executeMap());
+        // EXPORT.put("purchase-consents.json",  //TODO
         EXPORT.put("subscriptions.json", SelectionManager.select(PhotonEngine.DATA_BASE, SubscriptionTable.class,
                 "customer_email", "account_uuid", "customer_name", "product_id", "customer_id",
                 "subscription_id", "status", "expires_at", "updated_at")
@@ -132,35 +128,6 @@ public class ExportAccountDataEndpoint implements IEndpoint {
                 )
             ))
             .executeMap());
-        EXPORT.put("hardware.json", SelectionManager.select(PhotonEngine.DATA_BASE, HWIDTable.class,
-                "userHWID", "operatingSystem")
-            .where(Expressions.isEqualTo("userUUID", UUID))
-            .executeMap());
-        EXPORT.put("crash-reports.json", SelectionManager.select(PhotonEngine.DATA_BASE, CrashReportTable.class,
-                "fileName", "fileMessage", "side", "timestamp")
-            .where(Expressions.isEqualTo("userUUID", UUID))
-            .orderBy("timestamp", EnumOrder.ASC)
-            .executeMap());
-        EXPORT.put("anti-cheat-reports.json", SelectionManager.select(PhotonEngine.DATA_BASE, AnticheatTable.class,
-                "fileName", "fileMessage", "operatingSystem", "timestamp")
-            .where(Expressions.isEqualTo("userUUID", UUID))
-            .orderBy("timestamp", EnumOrder.ASC)
-            .executeMap());
-
-        if (account.getDiscordID() == null || account.getDiscordID().isBlank()) EXPORT.put("discord-moderation.json", List.of());
-        else {
-            EXPORT.put("discord-moderation.json", SelectionManager.select(PhotonEngine.DATA_BASE, DiscordLogTable.class,
-                    "guild_id", "discord_user_id", "moderation_type", "reason", "duration_seconds", "timestamp")
-                .where(Expressions.isEqualTo("discord_user_id", account.getDiscordID()))
-                .orderBy("timestamp", EnumOrder.ASC)
-                .executeMap().stream()
-                .map(row -> {
-                    final Map<String, Object> REDACTED_ROW = new LinkedHashMap<>(row);
-                    REDACTED_ROW.put("moderator_discord_id", "[redacted]");
-                    return REDACTED_ROW;
-                })
-                .toList());
-        }
 
         EXPORT.put("export-info.json", Map.of(
             "generated_at", Instant.now().toString(),

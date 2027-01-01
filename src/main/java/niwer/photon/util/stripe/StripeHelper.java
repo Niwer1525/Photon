@@ -2,6 +2,7 @@ package niwer.photon.util.stripe;
 
 import java.util.Date;
 
+import com.stripe.StripeClient;
 import com.stripe.model.Customer;
 import com.stripe.model.Price;
 import com.stripe.model.Subscription;
@@ -16,7 +17,19 @@ import niwer.photon.util.PhotonLogTypes;
 
 public final class StripeHelper {
 
+    private static StripeClient stripeClient = null;
+
     private StripeHelper() {}
+
+    public static StripeClient stripeClient() {
+        if (stripeClient != null) return stripeClient; // Return the cached StripeClient if it has already been initialized
+
+        /* Initialize the StripeClient */
+        final String API_KEY = Directories.config().stripe_api_key;
+        if (API_KEY == null || API_KEY.isBlank()) return null;
+
+        return stripeClient = new StripeClient(API_KEY);
+    }
 
     /**
      * Retrieves the Price object associated with a Stripe Checkout Session. This method fetches the line items of the session and returns the price of the first item, if available.
