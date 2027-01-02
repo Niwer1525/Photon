@@ -153,11 +153,6 @@ The routes below are the ones typically called by the game client, launcher, Str
 	- `POST /licenses/validate` — Validate a license key on the client.
 		- Required fields: `license_key`, `product_id`, `hardware_id`.
 
-- **Servers**
-	- `POST /servers/add-server` — Register or update a server entry.
-	- `GET /servers/server-list` — List known servers.
-	- `GET /servers/status` — Status-oriented server listing.
-
 - **Stripe**
 	- `POST /stripe/webhook` — Stripe webhook endpoint.
 		- Receives subscription events such as `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.

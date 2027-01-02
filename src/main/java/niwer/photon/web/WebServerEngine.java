@@ -49,9 +49,6 @@ import niwer.photon.web.endpoints.blog.BlogTopicsEndpoint;
 import niwer.photon.web.endpoints.blog.PostEndpoint;
 import niwer.photon.web.endpoints.blog.PostsEndpoint;
 import niwer.photon.web.endpoints.blog.PostsRssEndpoint;
-import niwer.photon.web.endpoints.servers.AddServerEndpoint;
-import niwer.photon.web.endpoints.servers.ServerListEndpoint;
-import niwer.photon.web.endpoints.servers.StatusServersEndpoint;
 import niwer.photon.web.endpoints.stripe.StripeCreatePurchaseSessionEndpoint;
 import niwer.photon.web.endpoints.stripe.StripePricesEndpoint;
 import niwer.photon.web.endpoints.stripe.StripeSyncPurchaseSessionEndpoint;
@@ -100,7 +97,6 @@ public class WebServerEngine {
                 /* Endpoints */
                 IEndpoint.register(cfg, HomeEndpoint.class);
                 IEndpoint.register(cfg, LogoEndpoint.class);
-                IEndpoint.register(cfg, StatusServersEndpoint.class);
                 IEndpoint.register(cfg, LicenseValidateEndpoint.class);
                 IEndpoint.register(cfg, DownloadEndpoint.class);
                 IEndpoint.register(cfg, GetAssetsEndpoint.class);
@@ -155,11 +151,6 @@ public class WebServerEngine {
                     IEndpoint.register(cfg, AccountLicenseProductsEndpoint.class);
                     IEndpoint.register(cfg, AccountLicenseCreateEndpoint.class);
                     IEndpoint.register(cfg, AccountLicenseRevokeEndpoint.class);
-                }
-                {
-                    /* Servers */
-                    IEndpoint.register(cfg, AddServerEndpoint.class);
-                    IEndpoint.register(cfg, ServerListEndpoint.class);
                 }
                 {
                     /* Blog */

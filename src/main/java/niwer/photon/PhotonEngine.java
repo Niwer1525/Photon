@@ -20,7 +20,6 @@ import niwer.photon.discord.BotEngine;
 import niwer.photon.sql.LicenseTable;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.RecoveryCodesTable;
-import niwer.photon.sql.ServerTable;
 import niwer.photon.sql.blog.BlogPostReactionsTable;
 import niwer.photon.sql.blog.BlogPostSourcesTable;
 import niwer.photon.sql.blog.BlogPostTopicsTable;
@@ -168,9 +167,7 @@ public class PhotonEngine {
                 .registerTable(PurchaseTable.class)
                 .registerTable(SubscriptionTable.class)
                 .registerTable(PurchaseConsentTable.class)
-
-                /* Servers */
-                .registerTable(ServerTable.class);
+            ;
         DATA_BASE.setPrunePolicy(SchemaPrunePolicy.PRUNE_ALL);
 
         /* Run the database backup system */
