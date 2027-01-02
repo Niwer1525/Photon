@@ -16,7 +16,7 @@ repositories {
     maven { url 'https://oss.sonatype.org/content/repositories/snapshots' }
 }
 
-/* 'api' allows the dependency to be exposed to consumers (ie. other projects that depend on this one) while implementation hides it. */
+/* 'api' allows the ²ependency to be exposed to consumers (ie. other projects that depend on this one) while implementation hides it. */
 dependencies {
 	// Use JUnit Jupiter for testing.
     testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_jupiter_version}"

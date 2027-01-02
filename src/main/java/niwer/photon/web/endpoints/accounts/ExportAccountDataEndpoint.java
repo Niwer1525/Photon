@@ -136,10 +136,9 @@ public class ExportAccountDataEndpoint implements IEndpoint {
                 "TOTP secret",
                 "recovery-code hashes",
                 "session and refresh tokens",
-                "Discord authorization code",
                 "purchase and checkout redemption references"
             ),
-            "redacted", List.of("moderator Discord IDs; customer details and license keys for licenses issued to other accounts"),
+            "redacted", List.of("customer details and license keys for licenses issued to other accounts"),
             "not_linked", List.of("anonymous blog views and reactions cannot be associated with an account")
         ));
 
@@ -164,7 +163,6 @@ public class ExportAccountDataEndpoint implements IEndpoint {
         DATA.put("username", account.getUsername());
         DATA.put("email", account.getEmail());
         DATA.put("uuid", account.getUuid());
-        DATA.put("discord_id", account.getDiscordID());
         DATA.put("administrator", account.isAdministrator());
         DATA.put("language", account.getLanguage().name());
         DATA.put("two_factor_enabled", account.isTotpEnabled());

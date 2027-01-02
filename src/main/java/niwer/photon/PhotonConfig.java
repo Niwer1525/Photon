@@ -15,13 +15,6 @@ public class PhotonConfig {
     protected static final PhotonConfig DEFAULT = new PhotonConfig();
 		
     @SerializedName("isDevEnv") private boolean isDevEnv = false;
-
-    /* Bot infos */
-    @SerializedName("bot_activity") public String bot_activity = "/";
-    @SerializedName("discord_bot_token") public String discord_bot_token = "";
-    @SerializedName("discord_bot_id") public String discord_bot_id = "";
-    @SerializedName("official_discord_server_id") public String official_discord_server_id = "";
-    @SerializedName("network_console_channel_id") public String network_console_channel_id = "";
     
     /* Web Server */
     @SerializedName("webserver_host") public String webserver_host = null; // null = all interfaces,
@@ -81,10 +74,6 @@ public class PhotonConfig {
     public boolean hasEmailConfig(String email) {
         if(!hasSMTPConfig()) return false;
         return email != null && !email.isBlank(); // Check if the provided email is valid (not null or blank)
-    }
-
-    public boolean hasBotToken() {
-        return discord_bot_token != null && !discord_bot_token.isBlank();
     }
 
     public List<ObjectProduct> getProducts() {

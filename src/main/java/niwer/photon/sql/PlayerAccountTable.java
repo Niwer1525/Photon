@@ -152,31 +152,6 @@ public class PlayerAccountTable extends Table {
             .execute();
     }
 
-    public static void setDiscordID(String uuid, String discordID) {
-        if (uuid == null || uuid.trim().isEmpty()) {
-            Console.log("Cannot update Discord ID for null/empty UUID").error().container(PhotonEngine.LOGGER).send();
-            return;
-        }
-        UpdateManager.update(PhotonEngine.DATA_BASE, PlayerAccountTable.class)
-            .set("discordID", discordID)
-            .where(Expressions.isEqualTo("uuid", uuid))
-            .execute();
-    }
-
-    /**
-     * Check if a Discord user is already registered.
-     * 
-     * @param discordID The Discord ID to check
-     * @return true if the user is already registered, false otherwise
-     */
-    public static boolean discordExists(long discordId) {
-        final String DISCORD_ID_STR = String.valueOf(discordId);
-        final Integer COUNT = SelectionManager.select(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "COUNT(*) as count")
-            .where(Expressions.isEqualTo("LOWER(discordID)", DISCORD_ID_STR))
-            .executePrimitive(Integer.class);
-        return COUNT != null && COUNT > 0;
-    }
-
     /**
      * Update language preferences for a user by UUID.
      * 
@@ -195,36 +170,13 @@ public class PlayerAccountTable extends Table {
     }
 
     /**
-     * Update language preferences for a user.
-     * 
-     * @param discordUserID The discord id of the user
-     * @param newUserLanguage List of Languages to set
-     */
-    public static void setLanguageFromDiscordID(String discordUserID, Language newUserLanguage) {
-        if (discordUserID == null || discordUserID.trim().isEmpty()) {
-            Console.log("Cannot update language for null/empty Discord ID").error().container(PhotonEngine.LOGGER).send();
-            return;
-        }
-
-        UpdateManager.update(PhotonEngine.DATA_BASE, PlayerAccountTable.class)
-            .set("language", newUserLanguage.name())
-            .where(Expressions.isEqualTo("discord_user_id", discordUserID))
-            .execute();
-    }
-
-    /**
      * Retrieve language preferences for a user.
      * 
-     * @param discordIdOrAccountUUID The discord id of the user or the account UUID
-     * @return List of Languages or null if user has no preferences
+     * @param uuid The account UUID
+     * @return the language or English if not set or invalid
      */
-    public static Language getLanguage(String discordIdOrAccountUUID) {
-        final var QUERY = SelectionManager.select(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "language").where(
-            Expressions.or(
-                Expressions.isEqualTo("discord_user_id", discordIdOrAccountUUID),
-                Expressions.isEqualTo("uuid", discordIdOrAccountUUID)
-            ));
-        
+    public static Language getLanguage(String uuid) {
+        final var QUERY = SelectionManager.select(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "language").where(Expressions.isEqualTo("uuid", uuid));
         if(!QUERY.executeHasResult()) return null; // No preferences found for the user
 
         final String USERR_LANG = QUERY.executePrimitive(String.class);
@@ -282,22 +234,6 @@ public class PlayerAccountTable extends Table {
         final String NORMALIZED_USERNAME = username.trim().toLowerCase();
         return SelectionManager.select(PhotonEngine.DATA_BASE, PlayerAccountTable.class)
             .where(Expressions.isEqualTo("username", NORMALIZED_USERNAME))
-            .executeSerializable(ObjectUserAccount.class);
-    }
-
-    /**
-     * Retrieve account by Discord ID.
-     * 
-     * @param discordID The Discord user ID
-     * @return ObjectPlayerAccount if found, null otherwise
-     */
-    public static ObjectUserAccount getAccountByDiscordID(String discordID) {
-        if (discordID == null || discordID.trim().isEmpty()) {
-            Console.log("Cannot get account with null/empty Discord ID").error().container(PhotonEngine.LOGGER).send();
-            return null;
-        }
-        return SelectionManager.select(PhotonEngine.DATA_BASE, PlayerAccountTable.class)
-            .where(Expressions.isEqualTo("discordID", discordID))
             .executeSerializable(ObjectUserAccount.class);
     }
 

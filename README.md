@@ -1,6 +1,6 @@
 # Photon
 
-Photon is the backend software for Niwer's stuff such as the engine/framework, official content-packs, Armo, Blog, official Discord bot, database for anti-cheat reports, crash-reports, accounts & much more.
+Photon is the backend software for Niwer's portfolio, Blog with database accounts and store related functionality.
 
 ## Run
 
@@ -29,13 +29,6 @@ Photon is configured via a JSON file : `network/config.json`, which contains set
 - **General settings**
 	- `isDevEnv` controls whether the server is running in development mode.
 
-- **Discord Bot**
-	- `bot_activity` controls the bot's activity status.
-	- `discord_bot_token` is the bot token used to connect to Discord.
-	- `discord_bot_id` is the bot's user ID, used for certain operations.
-	- `official_discord_server_id` is the ID of the official Discord server, used for certain operations.
-	- `network_console_channel_id` is the ID of the Discord channel where network console logs are sent.
-
 - **Web Server**
 	- `webserver_port` controls the port on which the web server listens.
 	- `webserver_host` controls the host address for the web server.
@@ -53,7 +46,6 @@ Photon is configured via a JSON file : `network/config.json`, which contains set
 	- **Product**
 		- `id` is the unique identifier for the product.
 		- `name` is the display name for the product.
-		- `discord_role_id` is the Discord role ID to assign to users who purchase this product.
 		- `is_license_required` indicates if the user have to generate license keys to use the product.
 		- `default_license_duration_days` is the default duration for licenses of this product (in days).
 		- `stripe_price_ids` is a list of Stripe Price IDs associated with this product. Photon uses these IDs to match against Stripe Checkout Session line items.
@@ -116,7 +108,7 @@ The routes below are the ones typically called by the game client, launcher, Str
 		- Requires an authenticated user session.
 		- Required JSON body field: `password`.
 		- Required JSON body field: `code` when 2FA is enabled; accepts a TOTP or one-time recovery code (recovery codes are consumed).
-		- Returns account, purchase, subscription, license, hardware, crash-report, anti-cheat-report, and linked Discord moderation data.
+		- Returns account, purchase, subscription, license.
 		- Authentication secrets and purchase redemption references are excluded; moderator IDs and other users' license details are redacted.
 	- `POST /accounts/update_profile` — Update username, email, or password.
 		- Required body fields: `uuid`, `currentPassword`, optional `username`, `email`, `newPassword`, `confirmPassword`.

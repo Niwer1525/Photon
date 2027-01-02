@@ -16,8 +16,6 @@ public class ObjectProduct implements IPayloadProvider {
 
     @SerializedName("id") private String id;
     @SerializedName("name") private String name;
-
-    @SerializedName("discord_role_id") private String discordRoleId; // The Discord role ID associated when a user buys or subscribes to this product.
     
     @SerializedName("is_license_required") private boolean isLicenseRequired = true; // If set to true, this product requires users to create licenses to use it. If set to false, users can use this product without a license (E.G : Content-Packs).
     @SerializedName("default_license_duration_days") private Long defaultLicenseDurationDays;
@@ -47,8 +45,6 @@ public class ObjectProduct implements IPayloadProvider {
     public String id() { return this.id; }
 
     public String name() { return this.name; }
-
-    public String discordRoleId() { return this.discordRoleId; }
 
     public boolean isLicenseRequired() { return this.isLicenseRequired; }
 

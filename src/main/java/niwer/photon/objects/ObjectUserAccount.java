@@ -28,9 +28,11 @@ public class ObjectUserAccount extends SQLSerializable<ObjectUserAccount> implem
     @IColumnField(name = "uuid", primaryKey = true, notNull = true)
     private String uuid;
 
+    @Deprecated
     @IColumnField(name = "discordID", charLimit = 1024)
     private String discordID;
 
+    @Deprecated
     @IColumnField(name = "discordAuthCode", notNull = true, charLimit = 255)
     private String discordAuthCode = generateAuthCode();
 
