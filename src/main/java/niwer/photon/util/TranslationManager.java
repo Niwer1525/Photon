@@ -22,9 +22,7 @@ public class TranslationManager {
 	
 	public static enum Language {
 		ENGLISH("en", "US"),
-		FRENCH("fr", "FR"),
-		GERMAN("de", "DE"),
-		RUSSIAN("ru", "RU");
+		FRENCH("fr", "FR");
 
 		private final String code;
 		private final Locale locale;
