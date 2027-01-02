@@ -40,7 +40,6 @@ import niwer.photon.web.endpoints.admin.AdminDeletePostEndpoint;
 import niwer.photon.web.endpoints.admin.AdminPostEndpoint;
 import niwer.photon.web.endpoints.admin.AdminPostsEndpoint;
 import niwer.photon.web.endpoints.admin.AdminSaveBlogTopicEndpoint;
-import niwer.photon.web.endpoints.admin.AdminSqlEndpoint;
 import niwer.photon.web.endpoints.admin.AdminTableDataEndpoint;
 import niwer.photon.web.endpoints.admin.AdminTablesEndpoint;
 import niwer.photon.web.endpoints.admin.AdminUpdatePostEndpoint;
@@ -117,7 +116,6 @@ public class WebServerEngine {
                     /* Admin panel */
                     IEndpoint.register(cfg, AdminTablesEndpoint.class);
                     IEndpoint.register(cfg, AdminTableDataEndpoint.class);
-                    IEndpoint.register(cfg, AdminSqlEndpoint.class);
 
                     IEndpoint.register(cfg, AdminPostsEndpoint.class);
                     IEndpoint.register(cfg, AdminCreatePostEndpoint.class);
