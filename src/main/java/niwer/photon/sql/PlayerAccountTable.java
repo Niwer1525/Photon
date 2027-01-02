@@ -75,8 +75,8 @@ public class PlayerAccountTable extends Table {
             return null;
         }
         
-        InsertionManager.insert(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "uuid", "username", "email", "password", "discordAuthCode", "language")
-            .row(UniqueUserID, username.trim(), email.trim().toLowerCase(), hashedPassword, ObjectUserAccount.generateAuthCode(), language.name())
+        InsertionManager.insert(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "uuid", "username", "email", "password", "language")
+            .row(UniqueUserID, username.trim(), email.trim().toLowerCase(), hashedPassword, language.name())
         .execute();
 
         return getAccountByUUID(UniqueUserID);
@@ -274,27 +274,7 @@ public class PlayerAccountTable extends Table {
             .executePrimitive(Integer.class);
         return count != null && count > 0;
     }
-
-    /**
-     * Validate authentication code for a given UUID.
-     * 
-     * @param givenUUID The player UUID
-     * @param givenAuthCode The authentication code to validate
-     * @return true if valid, false otherwise
-     */
-    public static boolean isAuthCodeValid(String givenUUID, String givenAuthCode) {
-        if(givenUUID == null || givenUUID.trim().isEmpty() || givenAuthCode == null || givenAuthCode.trim().isEmpty()) {
-            Console.log("Cannot validate auth code with null/empty parameters").error().container(PhotonEngine.LOGGER).send();
-            return false;
-        }
-        return SelectionManager.select(PhotonEngine.DATA_BASE, PlayerAccountTable.class, "COUNT(*) as count")
-            .where(Expressions.and(
-                Expressions.isEqualTo("uuid", givenUUID),
-                Expressions.isEqualTo("discordAuthCode", givenAuthCode)
-            ))
-            .executeHasResult();
-    }
-
+    
     public static void setUsername(String uuid, String username) {
         if (uuid == null || uuid.trim().isEmpty()) {
             Console.log("Cannot update username with null/empty UUID").error().container(PhotonEngine.LOGGER).send();
