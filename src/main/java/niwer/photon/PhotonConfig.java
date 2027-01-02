@@ -2,7 +2,6 @@ package niwer.photon;
 
 import java.util.Base64;
 import java.util.List;
-import java.util.UUID;
 
 import com.google.gson.annotations.SerializedName;
 
@@ -19,7 +18,6 @@ public class PhotonConfig {
     /* Web Server */
     @SerializedName("webserver_host") public String webserver_host = null; // null = all interfaces,
     @SerializedName("webserver_port") public int webserver_port = 7070;
-    @SerializedName("webserver_api_key") public String webserver_api_key = UUID.randomUUID().toString(); // We're generating a random signature on the first launch, and then saving it in the config file. This signature is used to secure the endpoints, and should be kept secret.
 
     /* Database backups */
     @SerializedName("database_backup_enabled") public boolean database_backup_enabled = Boolean.TRUE;
