@@ -10,13 +10,11 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Date;
 
 import niwer.lumen.Console;
 import niwer.lumen.LumenEngine;
 import niwer.lumen.container.Container;
-import niwer.photon.discord.BotEngine;
 import niwer.photon.sql.LicenseTable;
 import niwer.photon.sql.PlayerAccountTable;
 import niwer.photon.sql.RecoveryCodesTable;
@@ -41,9 +39,7 @@ import niwer.queryon.SchemaPrunePolicy;
 import niwer.queryon.backup.DatabaseBackupManager;
 
 /**
- * Main entry point. This class is responsible for initializing stuff, loading
- * features, registering database tables, starting the Discord bot, and
- * launching the web API and server.
+ * Main entry point. This class is responsible for initializing stuff, loading features, registering database tables and launching the web API and server.
  * 
  * @author Niwer
  */
@@ -53,13 +49,7 @@ public class PhotonEngine {
     private static volatile DatabaseBackupManager backupManager = null;
 
     public static final DataBase DATA_BASE = new DataBase(Directories.DATA_BASE_FILE);
-    public static final Container LOGGER = LumenEngine.registerContainer("PhotonEngine")
-            .addProcessor((data, time, formattedMessage) -> {
-                if (BotEngine.isBotInitialized())
-                    BotEngine.log(data); // Print the log to the discord channel if the bot is initialized
-            }).setSaveFolder(Directories.LOGS_DIR, "photon")
-            .teeStandardStreams()
-            ;
+    public static final Container LOGGER = LumenEngine.registerContainer("PhotonEngine").setSaveFolder(Directories.LOGS_DIR, "photon").teeStandardStreams();
 
     /**
      * Get the current IP of the user using the Amazon AWS service
@@ -196,9 +186,6 @@ public class PhotonEngine {
 
         /* Repopulate Stripe data on startup */
         StripeStartupSync.load();
-
-        /* Starting the discord bot if token available */
-        BotEngine.load(Arrays.asList(args).contains("--restart"));
 
         /* Starts the web API and Server */
         WebServerEngine.load();

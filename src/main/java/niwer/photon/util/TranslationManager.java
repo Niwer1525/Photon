@@ -105,16 +105,4 @@ public class TranslationManager {
 		final String TRANSLATION = getProperties(lang).get(key); // Get the propertie for the current key
 		return TRANSLATION == null ? key : String.format(TRANSLATION, obj); // Return the translated key if exist, else return the key (to avoid null pointer exception) and format it with the given objects
 	}
-
-	/**
-	 * Get the translation for the given key for a user.
-	 * 
-	 * @param discordUserID The discord user id to get the language of the user.
-	 * @param key The key to get the translation for. (e.g "button.title")
-	 * @param obj The objects to format the translation with. (The system replace every %s with the given object in order)
-	 * @return The translation for the given key.
-	 */
-	public static String format(String discordUserID, String key, Object... obj) {
-		return format(PlayerAccountTable.getLanguage(discordUserID), key, obj);
-	}
 }

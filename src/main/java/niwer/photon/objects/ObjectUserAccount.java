@@ -1,7 +1,5 @@
 package niwer.photon.objects;
 
-import java.math.BigInteger;
-import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,12 +26,6 @@ public class ObjectUserAccount extends SQLSerializable<ObjectUserAccount> implem
     @IColumnField(name = "uuid", primaryKey = true, notNull = true)
     private String uuid;
 
-    @IColumnField(name = "discordID", charLimit = 1024)
-    private String discordID;
-
-    @IColumnField(name = "discordAuthCode", notNull = true, charLimit = 255)
-    private String discordAuthCode = generateAuthCode();
-
     @IColumnField(name = "administrator", defaultValue = @IDefaultValue(value = "false"))
     private boolean administrator;
 
@@ -52,13 +44,9 @@ public class ObjectUserAccount extends SQLSerializable<ObjectUserAccount> implem
     @IColumnField(name = "deletedAt", defaultValue = @IDefaultValue(value = "NULL"))
     private Long deletedAt; // Timestamp of when the account was marked for deletion. Null if not marked for deletion.
 
-    public static String generateAuthCode() { return new BigInteger(40, new SecureRandom()).toString(32); }
-
-    public boolean hasDiscordLinked() { return this.discordID != null && !this.discordID.isEmpty(); }
-
     @Override
     public String toString() {
-        return String.format("User Account{username='%s', email='%s', uuid='%s', discordID='%s', administrator=%s}", this.username, this.email, this.uuid, this.discordID, isAdministrator());
+        return String.format("User Account{username='%s', email='%s', uuid='%s', administrator=%s}", this.username, this.email, this.uuid, isAdministrator());
     }
 
     public String getUsername() { return this.username; }
@@ -68,10 +56,6 @@ public class ObjectUserAccount extends SQLSerializable<ObjectUserAccount> implem
     public String password() { return this.password; }
 
     public String getUuid() { return this.uuid; }
-
-    public String getDiscordID() { return this.discordID; }
-
-    public String getDiscordAuthCode() { return this.discordAuthCode; }
 
     public boolean isAdministrator() { return this.administrator; }
     public boolean getAdministrator() { return this.administrator; }
@@ -94,8 +78,6 @@ public class ObjectUserAccount extends SQLSerializable<ObjectUserAccount> implem
         response.put("username", this.username);
         response.put("email", this.email);
         response.put("uuid", this.uuid);
-        response.put("discordID", this.discordID);
-        response.put("discordAuthCode", this.discordAuthCode);
         response.put("administrator", isAdministrator());
         response.put("language", getLanguage().name());
         response.put("totpEnabled", this.totpEnabled);
