@@ -10,6 +10,6 @@ public class HomeEndpoint implements IEndpoint {
     @Override public HttpMethod method() { return HttpMethod.GET; }
 
     @Override public void handle(Context handler) {
-        handler.redirect("https://niwer.dev/panel");
+        handler.redirect("https://niwer.dev/store");
     }
 }
