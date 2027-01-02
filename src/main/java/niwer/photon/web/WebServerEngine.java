@@ -5,6 +5,7 @@ import java.net.InetAddress;
 import org.eclipse.jetty.server.ForwardedRequestCustomizer;
 
 import io.javalin.Javalin;
+import io.javalin.json.JavalinGson;
 import io.javalin.plugin.bundled.RateLimitPlugin;
 import niwer.lumen.Console;
 import niwer.photon.Directories;
@@ -92,6 +93,7 @@ public class WebServerEngine {
 
                     return fromTunnel && CF_IP != null ? CF_IP : REMOTE; // Fallback to the remote address if the header is not present
                 };
+                cfg.jsonMapper(new JavalinGson()); // Use Gson for JSON serialization/deserialization
 
                 /* Endpoints */
                 IEndpoint.register(cfg, HomeEndpoint.class);

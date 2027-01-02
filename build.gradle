@@ -16,7 +16,7 @@ repositories {
     maven { url 'https://oss.sonatype.org/content/repositories/snapshots' }
 }
 
-/* 'api' allows the ²ependency to be exposed to consumers (ie. other projects that depend on this one) while implementation hides it. */
+/* 'api' allows the dependency to be exposed to consumers (ie. other projects that depend on this one) while implementation hides it. */
 dependencies {
 	// Use JUnit Jupiter for testing.
     testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_jupiter_version}"
@@ -26,7 +26,7 @@ dependencies {
     implementation "com.github.Niwer1525:Queryon:${project.queryon_version}"
 
 	implementation "com.google.code.gson:gson:${project.gson_version}"
-    implementation "ch.qos.logback:logback-classic:${project.logback_version}" //Javalin are using this
+    implementation "ch.qos.logback:logback-classic:${project.logback_version}" // Javalin are using this
 	implementation "com.github.Niwer1525:Lumen:${project.lumen_version}"
 	implementation "de.mkammerer:argon2-jvm:${project.argon2_version}"
 	implementation "de.mkammerer:argon2-jvm-nolibs:${project.argon2_version}"
