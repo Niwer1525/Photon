@@ -25,11 +25,8 @@ dependencies {
     implementation "io.javalin:javalin:${project.javalin_version}"
     implementation "com.github.Niwer1525:Queryon:${project.queryon_version}"
 
-	implementation "com.google.code.findbugs:jsr305:${project.jrs_version}" // Javax Annotations for JDA
-	implementation "net.dv8tion:JDA:${project.JDA_version}"
-
 	implementation "com.google.code.gson:gson:${project.gson_version}"
-    implementation "ch.qos.logback:logback-classic:${project.logback_version}" // JDA & Javalin are using this
+    implementation "ch.qos.logback:logback-classic:${project.logback_version}" //Javalin are using this
 	implementation "com.github.Niwer1525:Lumen:${project.lumen_version}"
 	implementation "de.mkammerer:argon2-jvm:${project.argon2_version}"
 	implementation "de.mkammerer:argon2-jvm-nolibs:${project.argon2_version}"

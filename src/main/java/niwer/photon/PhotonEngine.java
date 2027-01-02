@@ -49,7 +49,7 @@ public class PhotonEngine {
     private static volatile DatabaseBackupManager backupManager = null;
 
     public static final DataBase DATA_BASE = new DataBase(Directories.DATA_BASE_FILE);
-    public static final Container LOGGER = LumenEngine.registerContainer("PhotonEngine");
+    public static final Container LOGGER = LumenEngine.registerContainer("PhotonEngine").setSaveFolder(Directories.LOGS_DIR, "photon").teeStandardStreams();
 
     /**
      * Get the current IP of the user using the Amazon AWS service
